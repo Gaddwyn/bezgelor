@@ -158,6 +158,7 @@ RING_MIN, RING_MAX = 3.0, 12.0   # units from the marker for several spawns on o
 MAX_SPAWNS_PER_OBJECTIVE = 12
 RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
+COPY_NEAR = 50.0                 # a copy of a missing quest NPC this close to the quest stands in for its place
 HIDE_OFFSET = 2.0                # a kill target that hides in another unit stands this far beside it
 PLACE_ATTEMPTS = 24              # ring places tried before a unit is dropped for want of a free spot
 STACK_RADIUS = 5.0               # two receivers of one quest this close are one hand-in, one too many
@@ -1629,6 +1630,65 @@ def main():
         unplaced[:] = still
 
     place_sighted()
+
+    # A quest's giver, receiver or person to talk to that no world the server spawns has at all, while a
+    # creature of the same name stands near the quest (within COPY_NEAR of one of its own places: its receiver
+    # locations, its objectives' markers, its other givers and receivers): the client often has several rows
+    # for one person, one per part of a story, and the captures saw only some. The missing row stands beside
+    # that copy, on the ring round it (the client builds a giver's dialog from the row's own questIdGiven, so
+    # the copy itself cannot stand in). Flight Recruiter Adra 48772, captured in Wilderrun, gives "Flight
+    # Recruitment" 8874; its receiver is Adra 50371, which no capture saw: Jabbithole's users saw both within
+    # a metre of each other.
+    def copy_places(qid):
+        q = quests.get(qid) or {}
+        out = [(w['worldId'], (w['position0'], w['position1'], w['position2'])) for w in receiver_locations_anywhere(q)]
+        out += [(m['worldId'], (m['position0'], m['position1'], m['position2'])) for o in quest_objectives(q) for m in markers(o)]
+        for cid in givers.get(qid, []) + receivers.get(qid, []):
+            for world in spawn_worlds:
+                out += [(world, tuple(p)) for p in in_world[world].get(cid, [])]
+        return out
+
+    names_spawned = collections.defaultdict(list)  # name -> [(world, creature, position)] of live and designed units
+    for world in spawn_worlds:
+        for cid, ps in live_in_world[world].items():
+            for p in ps:
+                names_spawned[(name(cid) or '').lower()].append((world, cid, tuple(p)))
+    for e in out:
+        names_spawned[(name(e['creature_id']) or '').lower()].append((e['world_id'], e['creature_id'], tuple(e['position'])))
+
+    def place_beside_copies():
+        for qid in sorted(quests):
+            q = quests[qid]
+            if q['conLevel'] > MAX_LEVEL or q['type'] == 5 or repeats(q):
+                continue
+            # Only where no unit of the role stands yet: another giver (or receiver, or one of an objective's
+            # people) the world has already does the job.
+            def standing(ids):
+                return any(i in any_spawned or i in designed_ids for i in ids)
+
+            wanted = []
+            for role, ids in (('giver', givers.get(qid, [])), ('receiver', receivers.get(qid, []))):
+                if not standing(ids):
+                    wanted += [(cid, role) for cid in ids]
+            for o in quest_objectives(q):
+                role, ids = targets(o)
+                if role == 'talk' and not standing(ids):
+                    wanted += [(cid, 'talk') for cid in ids]
+            here = copy_places(qid)
+            for cid, role in wanted:
+                key = (name(cid) or '').lower()
+                if cid not in creatures or standing([cid]) or not key:
+                    continue
+                near = [(math.dist(p, hp), w, c, p) for w, c, p in names_spawned.get(key, []) if c != cid
+                        for hw, hp in here if hw == w]
+                if not near or min(near)[0] > COPY_NEAR:
+                    continue
+                _d, world, copy, pos = min(near)
+                place_on(world, cid, [point_marker(pos)], 0, 1, qid, role,
+                         'quest %d %s beside its copy %d (the same name, %.0f units from the quest)' % (qid, role, copy, _d), 0)
+                unplaced[:] = [u for u in unplaced if (u['creature_id'], u['quest_id']) != (cid, qid)]
+
+    place_beside_copies()
 
     # A receiver that only receives, placed at a hand-in where another receiver of the same
     # quest stands (one a later rule placed as the quest's giver): two copies of one NPC side

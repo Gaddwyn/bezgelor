@@ -3434,6 +3434,15 @@ and placed with no area. Checked against the client: for 180 creatures the tool 
 and locations, the sightings' median lies within 3.7 units of the designed spot for half and within
 21.5 for three quarters. 17 spawns for 16 creatures (Overseer Tongo of 3506, Director Kalea of 5548,
 Explorer Vectra of 6005, Agent Infivan of 9130, ...).
+A quest's giver, receiver or person to talk to that no world spawns at all, when no other unit of
+that role stands for the quest, stands beside a creature of the same name that stands within 50 units
+(`COPY_NEAR`) of one of the quest's own places (receiver locations, objective markers, its other givers
+and receivers), on the 3-unit ring round it (2026-12-05, derived). The client has several rows for one
+person, one per part of a story, and builds a giver's dialog and a hand-in from the row's own
+questIdGiven and questIdReceive, so the copy cannot stand in for the missing row. Jabbithole's
+database (its users' copy) saw such pairs together (Flight Recruiter Adra 48772 and 50371, Professor
+Morrison 54236 and 59955, within a metre). 17 units; with them an audit of every quest up to level 50
+finds 14 fewer blocked (Flight Recruitment 8874, Professor Morrison's 9117, ...).
 
 - **The band reaches level 50: Wilderrun, Murkmire, Malgrave and Grimvault are levelling zones** (2026-12-02, player
   reports 618, 622 and 630, Wilderrun level 32-36): `MAX_LEVEL` is 50 (it was 30), and Wilderrun, Murkmire, Malgrave,

@@ -190,6 +190,24 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert label =~ "holdout path mission 1356"
   end
 
+  test "a quest NPC no capture saw stands beside its copy at the quest (Flight Recruitment 8874: Adra 50371)" do
+    # Flight Recruiter Adra 48772 (captured in Wilderrun) gives 8874; the quest is handed in to
+    # Adra 50371, another row of the same person, which no world had. The client builds the
+    # hand-in from 50371's own questIdReceive, so 48772 cannot take it: 50371 stands beside her.
+    assert 50_371 in Relations.receivers(8874)
+    refute 48_772 in Relations.receivers(8874)
+
+    {:ok, store} = Store.get_creature_spawns(22)
+    [copy | _] = for s <- store.creature_spawns, s.creature_id == 48_772, do: List.wrap(s.position)
+
+    assert [%{position: pos, label: label, quest_id: 8874}] =
+             Enum.filter(DesignedSpawns.for_world(22), &(&1.creature_id == 50_371))
+
+    assert label =~ "beside its copy 48772"
+    d = Enum.zip_with(pos, copy, &((&1 - &2) ** 2)) |> Enum.sum() |> :math.sqrt()
+    assert d >= 1.0 and d <= 4.0
+  end
+
   test "a chain quest's giver the captures lack stands at the receiver location (Save the Keepers 6304: Queen Myala Everstar 28789, who then gives Mender Bender 6306)" do
     assert 28_789 in DesignedSpawns.creature_ids(990)
 
