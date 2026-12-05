@@ -8,8 +8,9 @@ defmodule BezgelorWorld.Scripts.EverstarRadioactivePools do
   Once a second (`pulse_ms/0`), each live player of the map in a pool (`BezgelorWorld.Hazard.Areas`)
   or with a meter is stepped (`BezgelorWorld.Hazard.step/4`):
 
-    * the hazard appears and changes with ServerHazardList and ServerHazardAction (Enable, then
-      TriggerHazardsUpdatedEvent; Remove when the meter is empty);
+    * the hazard appears and changes with ServerHazardList and ServerHazardAction (the list,
+      then Enable, then TriggerHazardsUpdatedEvent; Remove when the meter is empty). The list
+      always comes before an action: the client fails an action for a hazard not in its list;
     * a threshold's poison (Radiation Poison T1-T3, 50276, 50298, 50299) is put on the player
       and taken off when the meter leaves it, for the status they see;
     * the poison's damage, a fraction of the maximum health, is dealt once a second.
@@ -80,8 +81,12 @@ defmodule BezgelorWorld.Scripts.EverstarRadioactivePools do
 
   defp script_actions(entry, meter, actions, p) do
     Enum.flat_map(actions, fn
+      # The client acts on a ServerHazardAction only for a hazard its list already holds: its
+      # handler (WildStar64 `0x1404a6560`) looks the id up in the map that ServerHazardList fills
+      # (`0x1404a63a0`) and fails the message otherwise ("Failure handling network message").
+      # So the list goes first.
       :enable ->
-        [action_packet(p, ServerHazardAction.enable())]
+        [{:packet, p.guid, list(entry, meter)}, action_packet(p, ServerHazardAction.enable())]
 
       :update ->
         [{:packet, p.guid, list(entry, meter)}, action_packet(p, ServerHazardAction.updated())]

@@ -40,8 +40,8 @@ defmodule BezgelorWorld.Scripts.EverstarRadioactivePoolsTest do
     collect_packets(200)
 
     pulse(zone, 1)
-    await_packet(:server_hazard_action)
     await_packet(:server_hazard_list)
+    await_packet(:server_hazard_action)
 
     # 10 (the first threshold) after five seconds: Radiation Poison T1, 2% a second.
     pulse(zone, 6)
@@ -54,6 +54,25 @@ defmodule BezgelorWorld.Scripts.EverstarRadioactivePoolsTest do
              end,
              3_000
            )
+  end
+
+  @tag skip: @needs_client_data
+  test "the hazard's list reaches the client before its Enable", %{zone: zone} do
+    # The client's ServerHazardAction handler (WildStar64 0x1404a6560) fails the message unless
+    # the hazard is already in the map its ServerHazardList handler (0x1404a63a0) fills: an Enable
+    # sent first showed "Failure handling network message" in the game client.
+    enter(zone, connection(), position: @pool, health: 10_000)
+    collect_packets(200)
+
+    pulse(zone, 1)
+    Process.sleep(300)
+
+    hazard_ops =
+      collect_packets(300)
+      |> Enum.map(fn {op, _} -> op end)
+      |> Enum.filter(&(&1 in [:server_hazard_list, :server_hazard_action]))
+
+    assert [:server_hazard_list, :server_hazard_action | _] = hazard_ops
   end
 
   @tag skip: @needs_client_data
