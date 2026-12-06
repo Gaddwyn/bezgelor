@@ -6869,11 +6869,11 @@
      "kind": "client-decompile",
      "address": "0x14049d240",
      "source": "WildStar64.exe 1.7.8.16042: case 246 (0x1404a29da) calls manager vtable +0x130 = 0x14049d240(unit, comparison, value): inventory FUN_1403ac590(inv, 0x707, value), Equal returns it, NotEqual its negation",
-     "note": "type 14 passes 0x303; bits 2 and 10 add the third container (PlayerBank) and the fourth; 791 of the 793 values are Item2 ids"
+     "note": "type 14 passes 0x303; bits 2 and 10 add the bank (0x4) and the shared realm bank (0x400), as a community table of the client's prerequisite processors names the flags (0x1 equipped, 0x2 bags, 0x4 bank, 0x400 shared realm bank); 791 of the 793 values are Item2 ids"
     }
    ],
    "hypotheses": [],
-   "meaning": "The item `value` is held (Equal) or not (NotEqual), equipped, in the bags or in the bank; any other comparison fails. Same scan as ItemOnCharacter (14) with the bank added; `objectId` is unread.",
+   "meaning": "The item `value` is held (Equal) or not (NotEqual), equipped, in the bags, in the bank or in the shared realm bank; any other comparison fails. Same scan as ItemOnCharacter (14) with the bank added; `objectId` is unread.",
    "name": "Inventory",
    "special_cases": [],
    "status": "established",

@@ -120,8 +120,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       loaded when a condition of this type is evaluated); the bank is not counted.
     * 246 Inventory ("Inventory requirement not met") - as 14, the bank counted too: the
       client's function (0x14049d240, slot 0x130) runs the same scan with the flags 0x707.
-      All 793 conditions are NotEqual (the player must not hold the item already). The
-      server reads the bank from the saved inventory, or a unit's `:bank_items`.
+      The added flags are the bank (0x4) and the shared realm bank (0x400), which the
+      server does not have. All 793 conditions are NotEqual (the player must not hold the
+      item already). The server reads the bank from the saved inventory, or a unit's
+      `:bank_items`.
     * 38 IsCreature ("Incorrect creature") - the unit is Creature2 `value` (Equal) or is
       not (NotEqual); any other comparison is false. The client's function (0x14049ecc0,
       slot 0x350) reads the id of the unit's creature record, 0 for a player. Reads
@@ -837,8 +839,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # Inventory (246, 793 conditions, all NotEqual): as ItemOnCharacter (14), with the bank.
   # The client's function (0x14049d240, manager vtable slot 0x130) calls the same
   # inventory scan, FUN_1403ac590, with the flags 0x707 where 14 passes 0x303: the
-  # added bits 2 and 10 select the third container (the bank, InventoryLocation 2)
-  # and the fourth. `value` is the Item2 id (791 of the 793 are), `objectId` unread.
+  # added bits 2 and 10 select the bank (InventoryLocation 2) and the shared realm bank
+  # (flag 0x400; the flags: 0x1 equipped, 0x2 bags, 0x4 bank, 0x400 shared realm bank,
+  # a community table of the client's prerequisite processors). The server has no shared
+  # realm bank. `value` is the Item2 id (791 of the 793 are), `objectId` unread.
   defp condition_met?({@type_inventory, comparison, _object_id, item_id}, unit) do
     case item_ids(unit, [0, 1, 2]) do
       nil -> :unhandled
