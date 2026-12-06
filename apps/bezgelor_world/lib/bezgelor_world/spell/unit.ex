@@ -91,6 +91,8 @@ defmodule BezgelorWorld.Spell.Unit do
       amps: Map.get(spells, :amps, []),
       # The ids of those AMPs (EldanAugmentation227 gates)
       amp_ids: Map.get(spells, :amp_ids, []),
+      # The AMPs unlocked (UnlockedAmp, prerequisite 231).
+      unlocked_amp_ids: Map.get(spells, :unlocked_amp_ids, []),
       vitals: vitals,
       auras: [],
       aura_stacks: %{},
@@ -143,7 +145,9 @@ defmodule BezgelorWorld.Spell.Unit do
       tradeskills: Map.get(character, :tradeskills) || facts.tradeskills,
       world_id: Map.get(character, :world_id),
       world_zone_id: Map.get(character, :world_zone_id),
-      character_id: Map.get(character, :id)
+      character_id: Map.get(character, :id),
+      # The account's dyes and costumes (prerequisites 245, 275).
+      account_id: Map.get(character, :account_id)
     }
     |> Map.merge(extra)
   end

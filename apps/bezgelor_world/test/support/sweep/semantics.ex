@@ -199,7 +199,11 @@ defmodule BezgelorWorld.Sweep.Semantics do
       creature_difficulty: nil,
       public_events: MapSet.new(),
       public_event_objectives: %{},
-      item: %{family_id: 0, category_id: 0, power_level: 0}
+      item: %{family_id: 0, category_id: 0, power_level: 0},
+      reputation: %{},
+      unlocked_amp_ids: [],
+      known_dye_ramps: MapSet.new(),
+      costume_unlocks: []
     }
   end
 end

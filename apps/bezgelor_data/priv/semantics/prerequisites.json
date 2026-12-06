@@ -6232,7 +6232,9 @@
    "tests": []
   },
   "231": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -6253,24 +6255,22 @@
      "kind": "data-correlation",
      "note": "241 conditions; comparisons {2: 241}",
      "source": "Prerequisite.tbl"
-    }
-   ],
-   "hypotheses": [
+    },
     {
-     "confidence": "low",
-     "counter_evidence": [],
-     "evidence": [
-      "PrerequisiteType.tbl 231"
-     ],
-     "statement": "The condition tests what the failure text names ('Eldan augmentation requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "kind": "client-decompile",
+     "address": "0x14049d7b0",
+     "source": "WildStar64.exe 1.7.8.16042: case 231 calls manager vtable +0x1a0 = 0x14049d7b0: the unit must be the local player (global +0x78); scans the u16 list at +0x6df4 (count +0x6df0) for objectId; ServerUnlockedAmps' handler 0x1403d1c00 and ServerPlayerCreate's 0x1403b5f80 fill it",
+     "note": "all 240 distinct objectIds are EldanAugmentation ids"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Eldan augmentation requirement not met'.",
-   "name": "EldanAugmentation231",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "hypotheses": [],
+   "meaning": "The AMP (EldanAugmentation) `objectId` is among the player's unlocked AMPs (Equal) or is not (NotEqual); any other unit fails. `value` is unread. The AMP items' 'already unlocked' gate.",
+   "name": "UnlockedAmp",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "established",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "232": {
    "consumers": [],
@@ -6809,7 +6809,9 @@
    "tests": []
   },
   "245": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -6830,15 +6832,22 @@
      "kind": "data-correlation",
      "note": "249 conditions; comparisons {2: 249}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "client-decompile",
+     "address": "0x1404a1790",
+     "source": "WildStar64.exe 1.7.8.16042: case 245 calls manager vtable +0x698 = 0x1404a1790: entity type 20 or 23 only; 0x1403c16e0(objectId): the row from the DyeColorRamp getter 0x1401fcf20 (its table descriptor names DyeColorRamp), the unlock 0x1404530f0(unlocks, 1, objectId) with a nonzero field, then 1 when the row's +0x18 (prerequisiteId) is 0, else the prerequisite's evaluation",
+     "note": "the dye items' 'already known' gate"
     }
    ],
    "hypotheses": [],
-   "meaning": "Unknown (generic failure text '').",
-   "name": "Unknown245",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "meaning": "The account knows DyeColorRamp `objectId` (Equal) or does not (NotEqual): its generic unlock of type 1 (dye) for the ramp, and the ramp's own prerequisiteId when set. False for a unit that is not a player. `value` is unread.",
+   "name": "DyeKnown",
    "special_cases": [],
-   "status": "unknown",
-   "tests": []
+   "status": "established",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "246": {
    "consumers": [],
@@ -7864,7 +7873,9 @@
    "tests": []
   },
   "275": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -7885,15 +7896,22 @@
      "kind": "data-correlation",
      "note": "281 conditions; comparisons {2: 281}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "client-decompile",
+     "address": "0x1404a17e0",
+     "source": "WildStar64.exe 1.7.8.16042: case 275 calls manager vtable +0x6a0 = 0x1404a17e0: entity type 20 or 23 only; 0x1403b91d0(objectId) looks up the Item2 row (0x1400b5df0), picks the list of its slot (row +0x17c) and binary-searches the sorted unlocked item ids",
+     "note": "all 281 objectIds are Costume items (Item2 family 26, category 99, types 184-192)"
     }
    ],
    "hypotheses": [],
-   "meaning": "Unknown (generic failure text '').",
-   "name": "Unknown275",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "meaning": "The account has unlocked the costume item `objectId` (Equal) or has not (NotEqual); false for a unit that is not a player. `value` is unread. The costume items' 'already unlocked' gate.",
+   "name": "CostumeUnlocked",
    "special_cases": [],
-   "status": "unknown",
-   "tests": []
+   "status": "established",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "276": {
    "consumers": [],
@@ -9490,7 +9508,9 @@
    "tests": []
   },
   "5": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -9511,24 +9531,32 @@
      "kind": "data-correlation",
      "note": "308 conditions; comparisons {1: 4, 2: 7, 3: 2, 4: 274, 5: 19, 6: 2}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "client-decompile",
+     "address": "0x1404a25aa",
+     "source": "WildStar64.exe 1.7.8.16042: case 5 (inline): xmm6 = (float)value; the faction object at unit+0x118 answers vfunc +0x20(objectId) (0.0 without one); the float compare 0x1404a2010(comparison) runs",
+     "note": "the vfunc's body is not read; the values are the reputation ladder's floors (2000, 4000, 8000, 32000), the level function 0x1407a2a00's thresholds"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "medium",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 5"
+      "0x1404a25aa"
      ],
-     "statement": "The condition tests what the failure text names ('Reputation requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "The faction object's vfunc +0x20 answers the player's reputation amount with the faction (the server's Faction2 id => amount)"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Reputation requirement not met'.",
+   "meaning": "The unit's reputation with Faction2 `objectId` compared with `value` (a float) by any comparison; a faction it has no reputation with reads 0.",
    "name": "Reputation",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "next_experiment": "Read the vtable of the player's faction object (unit +0x118) for slot +0x20.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "50": {
    "consumers": [

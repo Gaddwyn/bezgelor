@@ -10960,6 +10960,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   awarding events from the achievement text and quest data); the gate is read from the client and matches production,
   not yet seen in a client (GM test: `/c achievement grant 1730` beside the controls).
 
+- **Reputation prerequisite (5) reads the player's amounts** (2026-12-06): the client asks the unit's faction object for its reputation with a faction (vfunc +0x20, body not read); the server reads the player's Faction2 amounts, 0 for a faction it has none with, and leaves a creature's unhandled.
 - **Camp Icefury fence** (2026-12-01, production reports 22, 36, 58, 59, 145, 308, bez-ujtb). The Barrier Control
   Panel (Creature2 12653, activate spell 1817 "Deactivating Fence") did nothing because nothing joined it to the
   Icefury Fence Door (16799, an invisible door unit, entity type 4). The door IS in the captured data (4488.4, -701.5,

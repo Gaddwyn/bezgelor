@@ -63,6 +63,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       unit's `:amp_ids` are the active set's committed AMP ids (`Spell.Unit`). The 18 uses
       gate the class abilities of level 16 (SpellLevel prerequisiteId). NexusForever names
       the type and has no check.
+    * 5 Reputation - the unit's reputation with Faction2 `objectId` against `value`, any
+      comparison, as floats (inline in the client's switch, 0x1404a25aa). Reads `:reputation`.
+    * 231 UnlockedAmp, 245 DyeKnown, 275 CostumeUnlocked - the "already have it" gates of
+      the AMP, dye and costume items: the AMP is unlocked (`:unlocked_amp_ids`), the
+      account knows the DyeColorRamp and meets its prerequisite (`:known_dye_ramps` or the
+      account's), the account has unlocked the costume item (`:costume_unlocks` or the
+      account's). Players only (clients 0x14049d7b0, 0x1404a1790, 0x1404a17e0).
     * 59 SpellStack - the unit's stack count of the aura Spell4 `objectId`,
       compared with `value`. NexusForever names it Spell59 ("Spell
       requirements not met") with no check. The Medic's Power Charge is the
@@ -265,6 +272,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_residence_plug_use 260
   @type_residence_neighbour 186
   @type_scavenger_hunt_unit 171
+  @type_reputation 5
+  @type_unlocked_amp 231
+  @type_dye_known 245
+  @type_costume_unlocked 275
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -319,7 +330,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_residence_owner,
                    @type_residence_neighbour,
                    @type_residence_plug_use,
-                   @type_scavenger_hunt_unit
+                   @type_scavenger_hunt_unit,
+                   @type_reputation,
+                   @type_unlocked_amp,
+                   @type_dye_known,
+                   @type_costume_unlocked
                  ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -463,6 +478,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :item
       ],
       optional: [
+        :account_id,
+        :reputation,
+        :unlocked_amp_ids,
+        :costume_unlocks,
+        :known_dye_ramps,
         :abilities,
         :action_set,
         :amps,
@@ -822,6 +842,73 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  # Reputation (5, 308 conditions): the unit's reputation with Faction2 `objectId`
+  # compared with `value` (a float) by any comparison. Evaluated inline in the client's
+  # switch (0x1404a25aa): the faction object at unit +0x118 (the one Faction, type 4,
+  # reads) answers vfunc +0x20(objectId), and the float compare 0x1404a2010 runs; a unit
+  # without one compares 0.0. The values are the ladder's floors (8000 Popular, 32000
+  # Beloved). A player's `:reputation` (Faction2 id => amount) lacks the factions it has
+  # none with: 0.0.
+  defp condition_met?({@type_reputation, comparison, faction, value}, unit) do
+    case Map.get(unit, :reputation) do
+      nil -> :unhandled
+      amounts -> compare_value(comparison, Map.get(amounts, faction, 0) * 1.0, value * 1.0)
+    end
+  end
+
+  # UnlockedAmp (231, 241 conditions, all NotEqual; "Eldan augmentation requirement not
+  # met"): the AMP `objectId` is among the player's unlocked AMPs. The client (0x14049d7b0,
+  # manager vtable +0x1a0) requires the unit to be the local player and scans the 16-bit
+  # list at +0x6df0/+0x6df4 that ServerUnlockedAmps fills (handler 0x1403d1c00); all 240
+  # distinct ids are EldanAugmentation rows. The AMP items' "already unlocked" gate.
+  # Reads `:unlocked_amp_ids` (`Zone.SpecHooks`); any other unit fails.
+  defp condition_met?({@type_unlocked_amp, comparison, amp_id, _value}, unit) do
+    cond do
+      not player?(unit) -> false
+      ids = Map.get(unit, :unlocked_amp_ids) -> yes_no(comparison, amp_id in ids)
+      true -> :unhandled
+    end
+  end
+
+  # DyeKnown (245, 249 conditions, all NotEqual): the player knows DyeColorRamp
+  # `objectId`. The client (0x1404a1790, vtable +0x698; 0x1403c16e0) looks the ramp up
+  # (the table getter 0x1401fcf20 is DyeColorRamp's) and the account's generic unlock of
+  # type 1 (dye) for it, and then requires the ramp's own prerequisiteId (+0x18) when it
+  # has one. The dye items' "already known" gate. Reads `:known_dye_ramps`, or the
+  # account's (`Account.Unlocks.known_ramp_ids/1`); any other unit fails.
+  defp condition_met?({@type_dye_known, comparison, ramp_id, _value}, unit) do
+    with true <- player?(unit),
+         ramps when ramps != nil <- known_dye_ramps(unit) do
+      known? =
+        ramp_id in ramps and
+          case Store.get_dye_color_ramp(ramp_id) do
+            {:ok, %{prerequisiteId: pre}} when is_integer(pre) and pre > 0 -> met?(pre, unit) == true
+            _ -> true
+          end
+
+      yes_no(comparison, known?)
+    else
+      false -> false
+      nil -> :unhandled
+    end
+  end
+
+  # CostumeUnlocked (275, 281 conditions, all NotEqual): the account has unlocked the
+  # costume item `objectId`. The client (0x1404a17e0, vtable +0x6a0; 0x1403b91d0) looks
+  # the Item2 row up (0x1400b5df0), picks the list of its slot and binary-searches the
+  # sorted unlocked ids; all 281 ids are Costume items (family 26, category 99). The
+  # costume items' "already unlocked" gate. Reads `:costume_unlocks`, or the account's
+  # (`BezgelorDb.Costumes`); any other unit fails.
+  defp condition_met?({@type_costume_unlocked, comparison, item_id, _value}, unit) do
+    cond do
+      not player?(unit) -> false
+      ids = Map.get(unit, :costume_unlocks) -> yes_no(comparison, item_id in ids)
+      is_integer(Map.get(unit, :account_id)) ->
+        yes_no(comparison, BezgelorDb.Costumes.unlocked?(unit.account_id, item_id))
+      true -> :unhandled
+    end
+  end
+
   # InSubZone (26): the unit's WorldZone is `value` or inside it.
   defp condition_met?({@type_in_sub_zone, comparison, _object_id, zone_id}, %{
          world_zone_id: current
@@ -983,6 +1070,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   end
 
   # The item ids on the character: `:items` (a set), else the saved inventory of `:character_id`.
+  # A player (entity type 20) or a dead one (23), as the client's checks read unit +0x80.
+  defp player?(unit), do: Map.get(unit, :type) == :player or Map.get(unit, :entity_type) in [@entity_type_player, 23]
+
+  defp known_dye_ramps(%{known_dye_ramps: ramps}), do: ramps
+  defp known_dye_ramps(%{account_id: id}) when is_integer(id), do: BezgelorWorld.Account.Unlocks.known_ramp_ids(id)
+  defp known_dye_ramps(_unit), do: nil
+
   defp item_ids(%{items: items}), do: items
 
   defp item_ids(%{character_id: id}) when is_integer(id) do

@@ -139,6 +139,36 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       refute Prerequisite.met?(4106, %{level: 1})
     end
 
+    test "type 5 (Reputation) compares the reputation with a faction (client 0x1404a25aa)" do
+      # 55: Faction2 260 >= 8000.
+      assert Prerequisite.met?(55, %{reputation: %{260 => 8000.0}})
+      refute Prerequisite.met?(55, %{reputation: %{260 => 7999.0}})
+      refute Prerequisite.met?(55, %{reputation: %{}})
+    end
+
+    test "type 231 (UnlockedAmp) is an AMP the player has unlocked (client 0x14049d7b0)" do
+      # 28243: NotEqual AMP 400.
+      assert Prerequisite.met?(28_243, %{type: :player, unlocked_amp_ids: [1]})
+      refute Prerequisite.met?(28_243, %{type: :player, unlocked_amp_ids: [400]})
+      refute Prerequisite.met?(28_243, %{type: :creature})
+    end
+
+    test "type 245 (DyeKnown) is a dye the account knows (client 0x1404a1790)" do
+      # 31656: NotEqual DyeColorRamp 2.
+      assert Prerequisite.met?(31_656, %{type: :player, known_dye_ramps: MapSet.new()})
+      refute Prerequisite.met?(31_656, %{type: :player, known_dye_ramps: MapSet.new([2])})
+      refute Prerequisite.met?(31_656, %{type: :creature})
+    end
+
+    test "type 275 (CostumeUnlocked) is a costume item the account has unlocked (client 0x1404a17e0)" do
+      # 39481's second condition: NotEqual costume item 77686.
+      assert {:ok, _, [_, {{275, 2, 77_686, 0}, true}]} =
+               Prerequisite.trace(39_481, %{type: :player, costume_unlocks: []})
+
+      assert {:ok, _, [_, {{275, 2, 77_686, 0}, false}]} =
+               Prerequisite.trace(39_481, %{type: :player, costume_unlocks: [77_686]})
+    end
+
     test "QuestState 0 is a quest not taken, or botched, mentioned, abandoned or ignored (13264: 4834 Equal 0)" do
       assert Prerequisite.met?(13264, %{quests: QuestLog.new()})
       refute Prerequisite.met?(13264, %{quests: QuestLog.new([%{id: 4834, state: 1}])})
