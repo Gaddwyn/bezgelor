@@ -207,6 +207,8 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
         :error -> %{id: Map.get(effect, :spellId, 0), duration: 0}
       end
 
+    scenarios = as_named_creature(scenarios, effect)
+
     routes =
       for {caster, targets} <- scenarios do
         # RapidTransport travels to the cast's TaxiNode (node 1 here).
@@ -223,6 +225,38 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
 
     Enum.find(routes, & &1) ||
       if EffectCoverage.outcome(effect) != :unhandled and gated?(effect), do: :gated
+  end
+
+  # A target prerequisite our synthetic units can be made to meet: IsCreature (38, Equal)
+  # makes the synthetic creatures that creature, WorldDifficulty (143, Equal) puts every
+  # target in a world of that difficulty (the server runs every world at 0).
+  defp as_named_creature(scenarios, effect) do
+    with id when id != 0 <- Map.get(effect, :prerequisiteIdTargetApply, 0),
+         {:ok, row} <- Store.get_prerequisite(id) do
+      equal = fn type ->
+        Enum.find_value(0..2, fn i ->
+          if Map.get(row, :"prerequisiteTypeId#{i}") == type and Map.get(row, :"prerequisiteComparisonId#{i}") == 1,
+            do: Map.get(row, :"value#{i}")
+        end)
+      end
+
+      creature_id = equal.(38)
+      difficulty = equal.(143)
+
+      for {caster, targets} <- scenarios do
+        {caster,
+         Enum.map(targets, fn %{unit: unit} = t ->
+           unit = if difficulty, do: Map.put(unit, :world_difficulty, difficulty), else: unit
+
+           unit =
+             if creature_id && unit.type == :creature, do: Map.put(unit, :creature_id, creature_id), else: unit
+
+           %{t | unit: unit}
+         end)}
+      end
+    else
+      _ -> scenarios
+    end
   end
 
   # A caster, target or proxy prerequisite our synthetic units don't meet:
