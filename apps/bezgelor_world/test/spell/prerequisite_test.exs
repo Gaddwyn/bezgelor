@@ -139,6 +139,25 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       refute Prerequisite.met?(4106, %{level: 1})
     end
 
+    test "type 94 (ChecklistUnit) is the other unit's checklist bit of a quest objective (client 0x14049f5b0)" do
+      alias BezgelorWorld.Quest.QuestLog
+
+      # 11688: objective 1 of quest 6780 ("Lighting the Way") active, and the flare's bit clear.
+      log = fn checklist ->
+        QuestLog.new([%{id: 6780, state: QuestLog.state(:accepted), objectives: [0, 1], checklist: checklist}])
+      end
+
+      flare = %{type: :creature, quest_checklist_idx: 2}
+      unit = fn checklist -> %{type: :player, quests: log.(checklist), prerequisite_other_unit: flare} end
+
+      assert {:ok, _, [_, {{94, 2, 6780, 1}, true}]} = Prerequisite.trace(11_688, unit.(%{1 => 0b001}))
+      assert {:ok, _, [_, {{94, 2, 6780, 1}, false}]} = Prerequisite.trace(11_688, unit.(%{1 => 0b100}))
+
+      # No non-player unit: Equal fails, NotEqual holds.
+      assert {:ok, _, [_, {{94, 2, 6780, 1}, true}]} =
+               Prerequisite.trace(11_688, %{type: :player, quests: log.(%{1 => 0b100})})
+    end
+
     test "QuestState 0 is a quest not taken, or botched, mentioned, abandoned or ignored (13264: 4834 Equal 0)" do
       assert Prerequisite.met?(13264, %{quests: QuestLog.new()})
       refute Prerequisite.met?(13264, %{quests: QuestLog.new([%{id: 4834, state: 1}])})

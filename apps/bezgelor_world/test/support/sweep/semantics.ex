@@ -174,6 +174,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
   # A unit with every key the evaluator reads.
   def full_unit do
     %{
+      type: :player,
       level: 20,
       race: 1,
       class: 1,

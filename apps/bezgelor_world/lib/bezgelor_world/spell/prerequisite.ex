@@ -63,6 +63,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       unit's `:amp_ids` are the active set's committed AMP ids (`Spell.Unit`). The 18 uses
       gate the class abilities of level 16 (SpellLevel prerequisiteId). NexusForever names
       the type and has no check.
+    * 94 QuestObjective6 (a checklist unit) - the non-player unit's QuestChecklistIdx bit is
+      set in objective `value` of quest `objectId` of the player's log (client 0x14049f5b0 ->
+      0x140611680; see `Quest.Info.checklist?/1`). Reads the player's `:quests` and the other
+      unit's `:quest_checklist_idx` (`met?/3` passes it).
     * 59 SpellStack - the unit's stack count of the aura Spell4 `objectId`,
       compared with `value`. NexusForever names it Spell59 ("Spell
       requirements not met") with no check. The Medic's Power Charge is the
@@ -204,6 +208,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   alias BezgelorData.Store
   alias BezgelorWorld.Spell.Vital
+  alias BezgelorWorld.Quest.QuestLog
 
   require Logger
 
@@ -265,6 +270,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_residence_plug_use 260
   @type_residence_neighbour 186
   @type_scavenger_hunt_unit 171
+  @type_checklist_unit 94
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -319,7 +325,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_residence_owner,
                    @type_residence_neighbour,
                    @type_residence_plug_use,
-                   @type_scavenger_hunt_unit
+                   @type_scavenger_hunt_unit,
+                   @type_checklist_unit
                  ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -355,7 +362,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   def met?(id, unit, %{guid: guid} = other) do
     unit
     |> Map.put(:prerequisite_other, guid)
-    |> Map.put(:prerequisite_other_unit, Map.take(other, [:position, :rotation, :residence_id]))
+    |> Map.put(
+      :prerequisite_other_unit,
+      Map.take(other, [:position, :rotation, :residence_id, :type, :entity_type, :quest_checklist_idx])
+    )
     |> then(&met?(id, &1))
   end
   def met?(id, unit, _other), do: met?(id, unit)
@@ -822,6 +832,32 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  # ChecklistUnit (94, 781 conditions; NexusForever's QuestObjective6): the unit's bit of
+  # objective `value` of quest `objectId` is set. The client (0x14049f5b0, manager vtable
+  # +0x410) takes the non-player of the two units (the unit, or the other unit when the unit is
+  # a player; neither: Equal false, NotEqual true), finds the quest in the local player's log
+  # (0x140552f50) and calls 0x140611680: an objective of a checklist type (0x1405517a0) whose
+  # progress has the bit of the unit's QuestChecklistIdx (+0x35f8, below 32) set. NotEqual is
+  # the negation. A Signal Flare of "Lighting the Way" stops offering itself once lit
+  # (11686). Reads the player's `:quests` and the other unit's `:quest_checklist_idx`.
+  defp condition_met?({@type_checklist_unit, comparison, quest_id, index}, unit) do
+    other = Map.get(unit, :prerequisite_other_unit)
+
+    cond do
+      not player?(unit) ->
+        :unhandled
+
+      other == nil or player?(other) ->
+        comparison == @not_equal
+
+      true ->
+        case Map.get(unit, :quests) do
+          nil -> :unhandled
+          log -> yes_no(comparison, checklist_bit_set?(log, quest_id, index, Map.get(other, :quest_checklist_idx)))
+        end
+    end
+  end
+
   # InSubZone (26): the unit's WorldZone is `value` or inside it.
   defp condition_met?({@type_in_sub_zone, comparison, _object_id, zone_id}, %{
          world_zone_id: current
@@ -983,6 +1019,22 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   end
 
   # The item ids on the character: `:items` (a set), else the saved inventory of `:character_id`.
+  # A player (entity type 20) or a dead one (23), as the client's checks read unit +0x80.
+  defp player?(unit), do: Map.get(unit, :type) == :player or Map.get(unit, :entity_type) in [@entity_type_player, 23]
+
+  defp checklist_bit_set?(%QuestLog{quests: quests}, quest_id, index, bit) do
+    with %{state: state} = quest <- Map.get(quests, quest_id),
+         true <- state in [QuestLog.state(:accepted), QuestLog.state(:achieved)],
+         {:ok, info} <- BezgelorWorld.Quest.Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index) do
+      QuestLog.checklist_bit?(quest, objective, index, bit)
+    else
+      _ -> false
+    end
+  end
+
+  defp checklist_bit_set?(_log, _quest_id, _index, _bit), do: false
+
   defp item_ids(%{items: items}), do: items
 
   defp item_ids(%{character_id: id}) when is_integer(id) do

@@ -167,6 +167,8 @@ defmodule BezgelorWorld.Spell.Unit do
       display_info: Map.get(entity, :display_info),
       # A vendor spawn (the designed service-NPC protection, Faction.units_hostile?/2).
       vendor?: spawn_def[:vendor] == true,
+      # Its QuestChecklistIdx: its bit in a checklist objective (prerequisite 94).
+      quest_checklist_idx: spawn_def[:quest_checklist_idx],
       # A quest scene's prop (a projection, the dead): never attackable (Zone.SceneProps).
       scene_prop?: spawn_def[:scene_prop] == true,
       # A corpse a quest uses: it never starts a fight (Zone.SceneProps, Zone.CreatureCombat).

@@ -11347,7 +11347,9 @@
    "tests": []
   },
   "94": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -11368,24 +11370,22 @@
      "kind": "data-correlation",
      "note": "781 conditions; comparisons {1: 344, 2: 437}",
      "source": "Prerequisite.tbl"
-    }
-   ],
-   "hypotheses": [
+    },
     {
-     "confidence": "low",
-     "counter_evidence": [],
-     "evidence": [
-      "PrerequisiteType.tbl 94"
-     ],
-     "statement": "The condition tests what the failure text names ('Quest objective requirements not met'); which field (objectId or value) it compares, and how, is not known"
+     "kind": "client-decompile",
+     "address": "0x14049f5b0",
+     "source": "WildStar64.exe 1.7.8.16042: case 94 calls manager vtable +0x410 = 0x14049f5b0(unit, comparison, objectId, value, other): picks the non-player unit (entity type not 20/23), looks the quest up (0x1405a8a40) and in the local player's log (0x140552f50), then 0x140551730 -> 0x140611680: objective `value` below the count, a checklist type (0x1405517a0's jump table: 10, 13, 14, 18 always, 27/28 by a table field), progress (vfunc +0x40) & (1 << unit[+0x35f8]) for an index below 32",
+     "note": "Quest.Info.checklist?/1 documents the same functions; 11686 (Signal Flare of 'Lighting the Way') needs its bit clear"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Quest objective requirements not met'.",
+   "hypotheses": [],
+   "meaning": "The non-player unit's checklist bit (its QuestChecklistIdx) is set in objective `value` of quest `objectId` in the player's log (Equal), or is not (NotEqual). The non-player unit is the unit itself or, when the unit is a player, the other unit; with none, Equal fails and NotEqual holds. Only checklist objectives (types 10, 13, 14, 18; 27 and 28 by their data) have bits.",
    "name": "QuestObjective6",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "established",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "95": {
    "consumers": [

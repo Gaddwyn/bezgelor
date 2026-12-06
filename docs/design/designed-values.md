@@ -10960,6 +10960,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   awarding events from the achievement text and quest data); the gate is read from the client and matches production,
   not yet seen in a client (GM test: `/c achievement grant 1730` beside the controls).
 
+- **Checklist-unit prerequisite (94) on a creature alone** (2026-12-06): the client reads the local player's quest log even when the unit checked is a creature with no player beside it; the server has no viewer there and leaves that case unhandled. A quest counts while Accepted or Achieved, as the zone's checklist display does.
 - **Camp Icefury fence** (2026-12-01, production reports 22, 36, 58, 59, 145, 308, bez-ujtb). The Barrier Control
   Panel (Creature2 12653, activate spell 1817 "Deactivating Fence") did nothing because nothing joined it to the
   Icefury Fence Door (16799, an invisible door unit, entity type 4). The door IS in the captured data (4488.4, -701.5,
