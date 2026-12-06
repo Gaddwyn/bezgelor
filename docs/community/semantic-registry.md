@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7752 of 10031 (77%) | 4 |
-| Prerequisites | 273 | 35 | 19 | 173 | 46 | 36516 of 49184 (74%) | 0 |
+| Prerequisites | 273 | 39 | 19 | 169 | 46 | 37276 of 49184 (76%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119141 of 131010 (91%) | 4 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -130,13 +130,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 35 | 19 | 173 | 46 | 273 |
+| prerequisiteTypeId values | 39 | 19 | 169 | 46 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **36516 of 49184** (74%);
-* conditions of established or probable values: **35751 of 35971** (99%);
+* all conditions: **37276 of 49184** (76%);
+* conditions of established or probable values: **36511 of 36731** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -193,7 +193,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 51 | ItemQuantity | hypothesis | 119 | 0% |  |
 | 52 | Path | established | 552 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 53 | PathEpisode | hypothesis | 33 | 0% |  |
-| 54 | PlayerPathMission | hypothesis | 256 | 0% |  |
+| 54 | PlayerPathMission | established | 256 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 55 | Unknown55 | unknown | 4 | 0% |  |
 | 56 | CCState | established | 124 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 59 | SpellStack | established | 909 | 100% | `BezgelorWorld.Spell.Prerequisite` |
@@ -202,7 +202,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 62 | ScanCreature | hypothesis | 4 | 0% |  |
 | 63 | Unknown63 | unknown | 4 | 0% |  |
 | 64 | Unknown64 | hypothesis | 107 | 100% | `BezgelorWorld.Spell.Prerequisite` |
-| 67 | PathMissionRequirement | hypothesis | 191 | 0% |  |
+| 67 | PathMissionRequirement | established | 191 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 68 | QuestObjective | established | 2132 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 69 | ChallengeRequirement | hypothesis | 396 | 0% |  |
 | 70 | ChallengeTier | hypothesis | 25 | 0% |  |
@@ -220,7 +220,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 87 | Moving | hypothesis | 26 | 0% |  |
 | 88 | Pet | hypothesis | 1 | 0% |  |
 | 90 | Unknown90 | unknown | 9 | 0% |  |
-| 91 | PathLevel | hypothesis | 139 | 0% |  |
+| 91 | PathLevel | established | 139 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 92 | SpellCondition92 | hypothesis | 1 | 100% |  |
 | 93 | SpellCondition93 | hypothesis | 5 | 0% |  |
 | 94 | QuestObjective6 | hypothesis | 781 | 0% |  |
@@ -279,7 +279,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 152 | HubSecurity | hypothesis | 2 | 0% |  |
 | 153 | HoldoutWave | hypothesis | 95 | 0% |  |
 | 154 | Holdout | hypothesis | 119 | 0% |  |
-| 155 | PathMission155 | hypothesis | 174 | 0% |  |
+| 155 | PathMission155 | established | 174 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 159 | Unknown159 | hypothesis | 1 | 0% |  |
 | 160 | Challenge160 | hypothesis | 33 | 0% |  |
 | 162 | PublicEventObjective2 | hypothesis | 8 | 0% |  |

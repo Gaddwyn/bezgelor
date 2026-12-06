@@ -139,6 +139,31 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       refute Prerequisite.met?(4106, %{level: 1})
     end
 
+    test "path prerequisites 54, 67, 91 and 155 read the client's path manager" do
+      mission = fn type, completed, flags ->
+        %{row: %{pathMissionTypeEnum: type}, progress: %{completed: completed, state_flags: flags, objective_flags: 0}}
+      end
+
+      # 91 (23551): the active path's level >= 21.
+      assert Prerequisite.met?(23_551, %{path_level: 21, path_missions: %{}})
+      refute Prerequisite.met?(23_551, %{path_level: 20, path_missions: %{}})
+
+      # 67 (5907): mission 665 (Demolition) not complete.
+      assert Prerequisite.met?(5907, %{path_missions: %{665 => mission.(5, false, 0)}})
+      refute Prerequisite.met?(5907, %{path_missions: %{665 => mission.(5, true, 0)}})
+      assert Prerequisite.met?(5907, %{path_missions: %{}})
+
+      # 155 (9430): mission 36 (Vista) in state 4, complete.
+      assert Prerequisite.met?(9430, %{path_missions: %{36 => mission.(15, true, 0)}})
+      refute Prerequisite.met?(9430, %{path_missions: %{36 => mission.(15, false, 0)}})
+
+      # 54 (2382): mission 43 (an Area) known; 2670: mission 33 (a Holdout) under way.
+      assert Prerequisite.met?(2382, %{path_missions: %{43 => mission.(3, false, 0)}})
+      refute Prerequisite.met?(2382, %{path_missions: %{}})
+      refute Prerequisite.met?(2670, %{path_missions: %{33 => mission.(0, false, 0)}})
+      assert Prerequisite.met?(2670, %{path_missions: %{33 => mission.(0, false, 1)}})
+    end
+
     test "QuestState 0 is a quest not taken, or botched, mentioned, abandoned or ignored (13264: 4834 Equal 0)" do
       assert Prerequisite.met?(13264, %{quests: QuestLog.new()})
       refute Prerequisite.met?(13264, %{quests: QuestLog.new([%{id: 4834, state: 1}])})

@@ -63,6 +63,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       unit's `:amp_ids` are the active set's committed AMP ids (`Spell.Unit`). The 18 uses
       gate the class abilities of level 16 (SpellLevel prerequisiteId). NexusForever names
       the type and has no check.
+    * 54, 67, 91, 155 (path) - the client's path manager: mission `value` under way (54),
+      complete (67), the active path's level (91), mission `objectId`'s GetMissionState
+      (155). Only the current episode's missions are known to the client. Reads
+      `:path_level` and `:path_missions` (`Zone.PlayerPaths.unit_view/1`).
     * 59 SpellStack - the unit's stack count of the aura Spell4 `objectId`,
       compared with `value`. NexusForever names it Spell59 ("Spell
       requirements not met") with no check. The Medic's Power Charge is the
@@ -203,6 +207,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   """
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Path.Missions
   alias BezgelorWorld.Spell.Vital
 
   require Logger
@@ -265,6 +270,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_residence_plug_use 260
   @type_residence_neighbour 186
   @type_scavenger_hunt_unit 171
+  @type_path_mission_active 54
+  @type_path_mission_complete 67
+  @type_path_level 91
+  @type_path_mission_state 155
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -319,7 +328,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_residence_owner,
                    @type_residence_neighbour,
                    @type_residence_plug_use,
-                   @type_scavenger_hunt_unit
+                   @type_scavenger_hunt_unit,
+                   @type_path_mission_active,
+                   @type_path_mission_complete,
+                   @type_path_level,
+                   @type_path_mission_state
                  ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -463,6 +476,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :item
       ],
       optional: [
+        :path_level,
+        :path_missions,
         :abilities,
         :action_set,
         :amps,
@@ -822,6 +837,55 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  # The path prerequisites read the client's path manager (global 0x140c65970) and the
+  # missions of its current episode (0x1403d7bc0): `:path_level` and `:path_missions`
+  # (`Zone.PlayerPaths.unit_view/1`). A mission the client was not given answers 0.
+  #
+  # PathLevel (91): the active path's level against `value`, any comparison (0x14049ffb0:
+  # the manager's vfunc +0x10, the level array +0x20 indexed by the active path +8).
+  defp condition_met?({@type_path_level, comparison, _object_id, value}, unit) do
+    case Map.get(unit, :path_level) do
+      nil -> :unhandled
+      level -> compare_value(comparison, level, value)
+    end
+  end
+
+  # PathMissionRequirement (67): mission `value` is complete, Equal, or is not, NotEqual
+  # (0x14049fe10: the mission's vfunc +0x38, its Completed field +0x24, as IsComplete).
+  defp condition_met?({@type_path_mission_complete, comparison, _object_id, mission_id}, unit) do
+    with_path_mission(unit, mission_id, fn
+      nil -> yes_no(comparison, false)
+      %{progress: progress} -> yes_no(comparison, progress.completed == true)
+    end)
+  end
+
+  # PathMission155: mission `objectId`'s state against `value`, any comparison
+  # (0x1404a0360: the mission's vfunc +0xd0, GetMissionState 0x14056b410;
+  # `Path.Missions.client_state/2`).
+  defp condition_met?({@type_path_mission_state, comparison, mission_id, value}, unit) do
+    with_path_mission(unit, mission_id, fn
+      nil -> compare_value(comparison, 0, value)
+      %{row: row, progress: progress} -> compare_value(comparison, Missions.client_state(progress, row), value)
+    end)
+  end
+
+  # PlayerPathMission (54): mission `value` is under way, Equal, or is not, NotEqual
+  # (0x14049fdc0 -> 0x1404a1950): known to the client, and for a Holdout (type 0) its
+  # holdout running, for Assassinate to SWAT (4-7) started (state flag bit 0); any other
+  # type counts once known. Here a Holdout counts when started (designed).
+  defp condition_met?({@type_path_mission_active, comparison, _object_id, mission_id}, unit) do
+    with_path_mission(unit, mission_id, fn
+      nil ->
+        yes_no(comparison, false)
+
+      %{row: %{pathMissionTypeEnum: type}, progress: progress} when type == 0 or type in 4..7 ->
+        yes_no(comparison, Missions.started?(progress))
+
+      _known ->
+        yes_no(comparison, true)
+    end)
+  end
+
   # InSubZone (26): the unit's WorldZone is `value` or inside it.
   defp condition_met?({@type_in_sub_zone, comparison, _object_id, zone_id}, %{
          world_zone_id: current
@@ -983,6 +1047,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   end
 
   # The item ids on the character: `:items` (a set), else the saved inventory of `:character_id`.
+  defp with_path_mission(unit, mission_id, fun) do
+    case Map.get(unit, :path_missions) do
+      nil -> :unhandled
+      missions -> fun.(Map.get(missions, mission_id))
+    end
+  end
+
   defp item_ids(%{items: items}), do: items
 
   defp item_ids(%{character_id: id}) when is_integer(id) do
