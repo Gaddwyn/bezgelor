@@ -276,6 +276,7 @@ defmodule BezgelorWorld.PublicEvent do
           })
 
         participant = %{participant | unit_id: player.guid, team: team}
+        participant = Map.put(participant, :rookie, Map.get(player, :rookie, Map.get(participant, :rookie, false)))
 
         e = %{
           e
@@ -283,7 +284,8 @@ defmodule BezgelorWorld.PublicEvent do
             participants: Map.put(e.participants, player.character_id, participant)
         }
 
-        {e, [{:send, player.guid, start_packet(e, team, now)} | unit_markers(e, player.guid)]}
+        {e, rookie_out} = guide_the_rookie({e, []}, now)
+        {e, [{:send, player.guid, start_packet(e, team, now)} | unit_markers(e, player.guid)] ++ rookie_out}
     end
   end
 
@@ -1024,6 +1026,11 @@ defmodule BezgelorWorld.PublicEvent do
             o.status == :active and o.id in Map.get(e.definition, :hold_unless_failed, []) ->
               bonus_succeeded(acc, o.id, now)
 
+            # "Guide the rookie through the dungeon": succeeds with the event once active
+            # (`guide_the_rookie/2`).
+            o.status == :active and rookie_objective?(o.def) ->
+              bonus_succeeded(acc, o.id, now)
+
             true ->
               acc
           end
@@ -1068,6 +1075,53 @@ defmodule BezgelorWorld.PublicEvent do
   end
 
   defp finish_out({e, out}, _result, _now), do: {e, out}
+
+  # The rookie challenge ("Guide the rookie through the dungeon / adventure for extra rewards!",
+  # 15 Script objectives 5177-5197 of the dungeons and adventures: optional, challenge category,
+  # not initial). The client's tables say nothing about who a rookie is. Designed: a member who
+  # has never finished this event successfully (`rookie` in the player map, from the event
+  # history); the objective becomes active once the event has a rookie and a member who is not
+  # one, and succeeds with the event. The bonus experience and renown of the client's text
+  # 743521 are not paid.
+  @rookie_text "Guide the rookie through the"
+
+  @doc "Is the objective definition a rookie challenge (its text: \"Guide the rookie through the ...\")?"
+  @spec rookie_objective?(map()) :: boolean()
+  def rookie_objective?(%{text_id: id}) when is_integer(id) and id > 0 do
+    key = {__MODULE__, :rookie_text, id}
+
+    case :persistent_term.get(key, :none) do
+      :none ->
+        rookie? =
+          case BezgelorData.get_text(id) do
+            {:ok, text} when is_binary(text) -> String.starts_with?(text, @rookie_text)
+            _ -> false
+          end
+
+        :persistent_term.put(key, rookie?)
+        rookie?
+
+      rookie? ->
+        rookie?
+    end
+  end
+
+  def rookie_objective?(_def), do: false
+
+  defp guide_the_rookie({%__MODULE__{status: :active} = e, out}, now) do
+    rookies = e.participants |> Map.values() |> Enum.map(&Map.get(&1, :rookie, false))
+
+    if true in rookies and false in rookies do
+      e.objectives
+      |> Map.values()
+      |> Enum.filter(&(&1.status == :inactive and rookie_objective?(&1.def)))
+      |> Enum.reduce({e, out}, fn o, acc -> then_activate(acc, o.id, now) end)
+    else
+      {e, out}
+    end
+  end
+
+  defp guide_the_rookie(acc, _now), do: acc
 
   defp bonus_succeeded({e, out}, id, now) do
     o = %{e.objectives[id] | status: :succeeded, finished_at: now, ratio: 1.0}

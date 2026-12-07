@@ -2267,14 +2267,22 @@
      "kind": "observation",
      "source": "apps/bezgelor_world/lib/bezgelor_world/scripts/*.ex",
      "note": "every dungeon and expedition script advances or fails its Script objectives by hand (#242)"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "PublicEventObjective.tbl, texts (en-US)",
+     "note": "15 Script objectives (5177-5188, 5196, 5197) of the dungeons and adventures read \"Guide the rookie through the dungeon / adventure for extra rewards!\": optional (flag 0x04), challenge category, not initial, count 1. The client's text 743521 (\"For successfully guiding a rookie through the dungeon, you've received additional experience and renown!\") is referenced by no table: the server sends it"
     }
    ],
    "consumers": [
     "BezgelorWorld.PublicEvent.advance/5",
     "BezgelorWorld.Zone.PublicEvents.script_op/5",
-    "BezgelorWorld.PublicEvent.fail/3"
+    "BezgelorWorld.PublicEvent.fail/3",
+    "BezgelorWorld.PublicEvent.rookie_objective?/1",
+    "BezgelorWorld.Zone.PublicEvents"
    ],
    "tests": [
+    "apps/bezgelor_world/test/bezgelor_world/public_event/rookie_challenge_test.exs",
     "apps/bezgelor_world/test/bezgelor_world/public_event/public_event_test.exs",
     "apps/bezgelor_world/test/bezgelor_world/public_event/public_event_zone_test.exs",
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"

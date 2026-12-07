@@ -3301,6 +3301,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   the event id) of every participant who gets the reward (NF has no event
   system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
   Status: designed.
+- **The rookie challenge** (2026-12-07): "Guide the rookie through the dungeon / adventure for
+  extra rewards!" (15 Script objectives, 5177-5188, 5196 and 5197; optional, not initial) becomes
+  active once the event has a member who has never finished it successfully (the event history,
+  `PublicEvents.succeeded?/2`) and a member who has, and succeeds with the event. The client's
+  tables do not say who a rookie is; the objective's text and the client's message 743521 ("For
+  successfully guiding a rookie through the dungeon, ...") are the basis. The extra experience and
+  renown of that message are not paid. Without the database, nobody is a rookie. Where:
+  `public_event.ex` (`rookie_objective?/1`), `zone/public_events.ex`. Status: designed.
 - **ClientSideInteraction objectives (type 28, #96)** advance when the player
   activates a unit of the objective's TargetGroup (like ActivateEntity). Basis:
   `data` is a ClientSideInteraction id (217: interactionType 5, 5 taps in 3 s;

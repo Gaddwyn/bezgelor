@@ -4499,11 +4499,11 @@
     },
     "dungeon": {
       "events": 145,
-      "handled": 432,
+      "handled": 445,
       "no_event": 0,
       "rows": 1159,
       "scripted": 139,
-      "unhandled": 588
+      "unhandled": 575
     },
     "expedition": {
       "events": 9,
@@ -4515,11 +4515,11 @@
     },
     "no_definition": {
       "events": 349,
-      "handled": 537,
+      "handled": 538,
       "no_event": 0,
       "rows": 2041,
       "scripted": 0,
-      "unhandled": 1504
+      "unhandled": 1503
     },
     "no_event_row": {
       "events": 16,
@@ -5207,14 +5207,15 @@
     "5": {
       "also_scripted": 0,
       "errors": [],
-      "handled": 7,
+      "handled": 21,
       "no_event": 18,
       "routes": {
-        "enter": 7
+        "enter": 7,
+        "rookie": 14
       },
       "rows": 1068,
       "scripted": 111,
-      "unhandled_count": 932,
+      "unhandled_count": 918,
       "unhandled_sample": [
         35,
         36,
