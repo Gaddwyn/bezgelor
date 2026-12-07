@@ -1730,6 +1730,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         # A creature spawned as it stood in a capture (an expedition's rooms):
         # its entity type, display and outfit.
         |> then(&Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info])))
+        # A door standing in for a prop of the client's map (its ActivePropId): the client draws the prop open
+        # or shut as the unit says; without it the prop keeps its own (shut) state.
+        |> then(&if(is_integer(opts[:active_prop_id]) and opts[:active_prop_id] > 0, do: Map.put(&1, :active_prop_id, opts[:active_prop_id]), else: &1))
         |> then(
           &if(
             l =
