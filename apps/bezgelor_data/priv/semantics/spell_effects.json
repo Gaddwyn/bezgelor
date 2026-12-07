@@ -4091,9 +4091,16 @@
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
-        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@only_triggers",
-         "ids": [58450, 52081], "issue": "#463",
-         "reason": "the Engineer's and Medic's On Start passives are cast for their trigger-251 rows only; their other rows would give every character tier effects until each row's condition is understood"}
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex",
+          "match": "@only_triggers",
+          "ids": [
+            58450,
+            52081
+          ],
+          "issue": "#463",
+          "reason": "the Engineer's and Medic's On Start passives are cast for their trigger-251 rows only; their other rows would give every character tier effects until each row's condition is understood"
+        }
       ],
       "next_experiment": "The trigger enum (dataBits00) is designed (docs/research/2026-10-10-spell-effects.md); the client has no proc trigger enum. A retail combat log with proc timings would settle the common triggers.",
       "columns": {
@@ -5060,7 +5067,7 @@
     },
     "19": {
       "name": "ProxyLinearAE",
-      "meaning": "Casts Spell4 dataBits00 (512 of 521 values name one) along a line (by name). Not dispatched; the kit closure follows it.",
+      "meaning": "Casts Spell4 dataBits00 at dataBits03 points along a line from the unit the row hits: the line leaves at dataBits01 degrees from the caster's facing, its first point dataBits02 m out, the next ones dataBits06 m and dataBits04 ms apart. Each cast lands at its point. Designed reading of the columns (Spell.LinearProxy).",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -5079,21 +5086,34 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "521 rows in 141 spells; 214 with a duration, 0 with a tickTime, 0 with parameters"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Spell4Effects.tbl, Spell4Telegraph.tbl, TelegraphDamage.tbl",
+          "note": "the parent spell's own rectangle covers the points: of the 12 rows whose spell draws an unrotated rectangle ahead of or behind its caster, 9 put every point inside it and the other 3 within 2 m of its end (Strafing Run 33980: 180, 6 m, 10 points 6 m apart, rectangle 5 to 62.5 m behind; 56376: 0, 12 m, 12 to 69.5 m ahead; Earthen Wave 77707: 0, 0 m, 6 points 8 m apart, a 48 m strip from 4 m behind of 8 m tiles 77708; the Boulderback test spell 36540 circles at 13 and 23 m)"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 19",
+          "note": "of the 214 rows with a durationTime, 213 last at least as long as the line takes ((dataBits03 - 1) x dataBits04 ms)"
         }
       ],
       "consumers": [
+        "BezgelorWorld.Spell.Caster",
+        "BezgelorWorld.Spell.LinearProxy",
         "BezgelorWorld.Spell.EffectCoverage.closure/1"
       ],
       "tests": [
+        "apps/bezgelor_world/test/spell/linear_proxy_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 141 spells.",
+      "next_experiment": "A retail capture of one of its 141 spells (Strafing Run, Earthen Wave): where and when each proxied cast lands; and the 12 rows with a dataBits05 (Shadow Spines).",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The Spell4 cast at each point.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -5102,15 +5122,19 @@
               "note": "521 of 521 rows non-zero, 108 distinct values, 0 look like floats; top values: 28057 x39, 27766 x26, 36777 x23, 80048 x20, 82982 x20; 512 of the 521 values >= 100 name a Spell4 row (ids collide across tables: weak alone)"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits01": {
           "name": "dataBits01",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The line's direction in degrees from the caster's facing (float; left positive, as TelegraphDamage.rotationDegrees).",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
@@ -5119,15 +5143,19 @@
               "note": "371 of 521 rows non-zero, 33 distinct values, 371 look like floats; top values: 1110704128 (45.0) x42, 3258187776 (-45.0) x34, 1101004800 (20.0) x21, 1097859072 (15.0) x19, 1102053376 (22.0) x18"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits02": {
           "name": "dataBits02",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Metres from the origin to the first point, along the line (float).",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
@@ -5136,15 +5164,19 @@
               "note": "445 of 521 rows non-zero, 41 distinct values, 445 look like floats; top values: 1084227584 (5.0) x41, 1098907648 (16.0) x39, 1092616192 (10.0) x33, 1097859072 (15.0) x32, 1099431936 (17.0) x25"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits03": {
           "name": "dataBits03",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "How many points.",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
@@ -5153,15 +5185,19 @@
               "note": "521 of 521 rows non-zero, 13 distinct values, 0 look like floats; top values: 1 x368, 5 x41, 4 x30, 3 x24, 8 x18"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits04": {
           "name": "dataBits04",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Milliseconds between one point's cast and the next.",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
@@ -5170,15 +5206,19 @@
               "note": "215 of 521 rows non-zero, 18 distinct values, 0 look like floats; top values: 25 x78, 100 x46, 60 x23, 10 x14, 150 x14"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits05": {
           "name": "dataBits05",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Degrees each step turns from the line's direction (float; 12 rows, read so).",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
@@ -5187,15 +5227,19 @@
               "note": "12 of 521 rows non-zero, 9 distinct values, 12 look like floats; top values: 1119092736 (90.0) x3, 1094346342 (11.65) x2, 1110704128 (45.0) x1, 1134395392 (315.0) x1, 1132920832 (270.0) x1"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits06": {
           "name": "dataBits06",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Metres between one point and the next (float; negative comes back towards the origin, Razor Disk).",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
@@ -5204,8 +5248,12 @@
               "note": "139 of 521 rows non-zero, 12 distinct values, 139 look like floats; top values: 1082130432 (4.0) x32, 1077936128 (3.0) x26, 1086324736 (6.0) x23, 1074161254 (2.1) x21, 1073741824 (2.0) x16"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.LinearProxy"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/linear_proxy_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         }
@@ -11839,7 +11887,17 @@
         "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [{"where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex", "match": "@ravel_signal_left_out", "ids": [44214], "issue": "#746", "reason": "The RavelSignal row of Spell4 44214 is left out of its ServerSpellGo: it is the one difference from the working portal spell, and its move crashed the client. A guess, not yet tried in the client."}],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
+          "match": "@ravel_signal_left_out",
+          "ids": [
+            44214
+          ],
+          "issue": "#746",
+          "reason": "The RavelSignal row of Spell4 44214 is left out of its ServerSpellGo: it is the one difference from the working portal spell, and its move crashed the client. A guess, not yet tried in the client."
+        }
+      ],
       "next_experiment": "Decompile the reader of the type (it calls into the Ravel runtime) and see whether a signal id reaches the server; a retail capture of ServerSpellGo for 37270.",
       "columns": {
         "dataBits00": {

@@ -199,6 +199,10 @@
     "version": "1.1.3",
     "new": [
       {
+        "text": "Creature abilities that sweep along a line now land point by point along it, as Strafing Run and Earthen Wave do.",
+        "credit": "Community contribution"
+      },
+      {
         "text": "Northern Wilds: handing in Empowered Tower now plays the cinematic of the Ancient Tower powering up.",
         "credit": "Community contribution"
       },

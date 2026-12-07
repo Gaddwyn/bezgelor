@@ -155,6 +155,7 @@ defmodule BezgelorWorld.Spell.Caster do
     EffectCoverage,
     FieldUnit,
     HitTiming,
+    LinearProxy,
     Missile,
     Prerequisite,
     Summons,
@@ -222,6 +223,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_heal 0x0A
   @effect_transference 0x05
   @effect_proxy 0x1A
+  # ProxyLinearAE: a spell cast at points along a line (Spell.LinearProxy).
+  @effect_proxy_linear_ae 0x13
   # DistributedDamage: a Damage its targets share (`dispatch_effect/6`).
   @effect_distributed_damage 0x21
   # Resurrect (NexusForever HandleEffectResurrect): the dead player it hits is
@@ -336,7 +339,8 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:origin_unit) => %{
             guid: non_neg_integer(),
             position: {number(), number(), number()}
-          }
+          },
+          optional(:proxy_point) => %{position: {number(), number(), number()}, yaw: number()}
         }
 
   @typedoc "The spell of a hit: the Spell4 whose effect landed and the cast its chain began with (0: not known)."
@@ -1400,7 +1404,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs);
         # a creature's were placed when its cast started.
         telegraphs =
-          Map.get(cast, :telegraphs) || telegraphs(spell4, unit, Map.get(cast, :ground_position))
+          Map.get(cast, :telegraphs) ||
+            telegraphs(spell4, placed_unit(unit, cast), Map.get(cast, :ground_position))
 
         # A multiphase spell's telegraphs, like its effects, belong to phases
         # (TelegraphDamage.phaseFlags: Static Wave's ring closing in a step per
@@ -1528,12 +1533,14 @@ defmodule BezgelorWorld.Spell.Caster do
         # user-initiated, parented to this spell).
         {caster, proxy_actions, children} =
           Enum.reduce(proxies ++ designed, {caster, [], 0}, fn proxied, {caster, acc, children} ->
-            # A player's early Go (`go_shift`): the proxy still goes off when it did.
-            delay = Map.get(proxied, :proxy_delay_ms, 0) + Map.get(cast, :go_shift, 0)
+            # A player's early Go (`go_shift`): the proxy still goes off when it did. The later
+            # points of a ProxyLinearAE line (`spread_ms`) wait for any caster.
+            own = Map.get(proxied, :proxy_delay_ms, 0) + Map.get(cast, :go_shift, 0)
+            delay = if(delays_proxies?(unit), do: own, else: 0) + Map.get(proxied, :spread_ms, 0)
 
             request =
               proxied
-              |> Map.drop([:proxy_effect_id, :proxy_delay_ms])
+              |> Map.drop([:proxy_effect_id, :proxy_delay_ms, :spread_ms])
               |> Map.merge(%{
                 user_initiated: false,
                 parent_spell4_id: spell4.id,
@@ -1547,7 +1554,7 @@ defmodule BezgelorWorld.Spell.Caster do
               |> with_origin_unit(cast)
               |> then(&if(engaged?, do: Map.put(&1, :engaged, true), else: &1))
 
-            if delay > 0 and delays_proxies?(unit) do
+            if delay > 0 do
               {caster, acc ++ [{:delayed_cast, delay, request}], children + 1}
             else
               {caster, actions} = cast(caster, request, unit, now)
@@ -2429,7 +2436,10 @@ defmodule BezgelorWorld.Spell.Caster do
     # telegraphs are placed at execution.
     start_telegraphs =
       if Map.get(unit, :type) == :creature,
-        do: spell4 |> telegraphs(unit, Map.get(request, :target_position)) |> keep_drawn(Map.get(request, :drawn_telegraphs)),
+        do:
+          spell4
+          |> telegraphs(placed_unit(unit, request), Map.get(request, :target_position) || point_of(request))
+          |> keep_drawn(Map.get(request, :drawn_telegraphs)),
         else: []
 
     ground = ground_position(spell4, request, unit)
@@ -2472,6 +2482,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
       # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
       origin_unit: Map.get(request, :origin_unit),
+      # A point of a ProxyLinearAE line (`%{position, yaw}`): the cast's telegraphs are placed
+      # there, facing along the line (`placed_unit/2`).
+      proxy_point: Map.get(request, :proxy_point),
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
@@ -3467,6 +3480,7 @@ defmodule BezgelorWorld.Spell.Caster do
         @effect_sap_vital,
         @effect_damage,
         @effect_proxy,
+        @effect_proxy_linear_ae,
         @effect_transference,
         @effect_distributed_damage
       ] and
@@ -3785,6 +3799,38 @@ defmodule BezgelorWorld.Spell.Caster do
           ]
       else
         proxies
+      end
+
+    {targets, actions, proxies}
+  end
+
+  # ProxyLinearAE: the caster casts dataBits00 at each point of a line from the unit the row hit,
+  # along the caster's facing turned by dataBits01 (Spell.LinearProxy), one point after another
+  # (`spread_ms`, which every caster waits for). Each cast lands at its point (`ground_position`,
+  # and `proxy_point` for its telegraphs placed at the caster). The row's own delayTime is waited
+  # for as a Proxy's is (`proxy_delay/2`).
+  defp apply_effect(@effect_proxy_linear_ae, effect, effect_id, t, index, spell4, caster_unit, _opts, acc) do
+    {targets, actions, proxies} = acc
+    info = %{entry: effect, effect_unique_id: effect_id, proxy: true}
+    targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+
+    proxies =
+      case {LinearProxy.spell4_id(effect), Map.get(t.unit, :position)} do
+        {id, {_, _, _} = origin} when id > 0 ->
+          proxies ++
+            for point <- LinearProxy.points(effect, origin, yaw(caster_unit)) do
+              %{
+                spell4_id: id,
+                proxy_effect_id: effect_id,
+                proxy_delay_ms: proxy_delay(effect, spell4),
+                spread_ms: point.at_ms,
+                ground_position: point.position,
+                proxy_point: %{position: point.position, yaw: point.yaw}
+              }
+            end
+
+        _ ->
+          proxies
       end
 
     {targets, actions, proxies}
@@ -4829,7 +4875,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp with_ground_position(request, %{ground_position: {_, _, _} = point}, unit) do
     if Map.get(request, :target_id, 0) in [0, unit.guid],
-      do: Map.put(request, :ground_position, point),
+      do: Map.put_new(request, :ground_position, point),
       else: request
   end
 
@@ -4860,6 +4906,23 @@ defmodule BezgelorWorld.Spell.Caster do
     do: Map.put_new(request, :origin_unit, origin)
 
   defp with_origin_unit(request, _cast), do: request
+
+  # A cast at a point of a ProxyLinearAE line (`proxy_point`) places its telegraphs there, facing
+  # along the line, as if cast from that point; any other cast places them at its caster.
+  defp placed_unit(unit, %{proxy_point: %{position: {_, _, _} = position, yaw: yaw}}) do
+    rotation =
+      case Map.get(unit, :rotation) do
+        {_, pitch, roll} -> {yaw, pitch, roll}
+        _ -> {yaw, 0.0, 0.0}
+      end
+
+    Map.merge(unit, %{position: position, rotation: rotation})
+  end
+
+  defp placed_unit(unit, _cast_or_request), do: unit
+
+  defp point_of(%{proxy_point: %{position: {_, _, _} = position}}), do: position
+  defp point_of(_request), do: nil
 
   defp telegraph_position(%BezgelorCore.Telegraph{} = t, unit) do
     %{

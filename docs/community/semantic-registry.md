@@ -12,7 +12,7 @@ Statuses: **established** (the client's code or several independent sources agre
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
 | Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
-| Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
+| Spell effects | 151 | 15 | 38 | 18 | 80 | 120061 of 131010 (92%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -438,12 +438,12 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 |---|---:|---:|---:|---:|---:|
 | effectType values | 15 | 38 | 18 | 80 | 151 |
 | fields and flag values | 30 | 9 | 6 | 4 | 49 |
-| per-type data columns | 18 | 37 | 11 | 527 | 593 |
+| per-type data columns | 18 | 38 | 17 | 520 | 593 |
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **119540 of 131010** (91%);
-* rows of established or probable values: **108659 of 112099** (97%);
+* all rows: **120061 of 131010** (92%);
+* rows of established or probable values: **109180 of 112099** (97%);
 * special cases: **5** registered; the lint finds 5 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -469,7 +469,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 16 | Resurrect | unknown | 20 | 90% |  |
 | 17 | Fluff | probable | 10790 | 99% | `BezgelorWorld.Spell.SupportEffects`, `BezgelorWorld.Spell.AuraEffects` |
 | 18 | Scale | hypothesis | 531 | 99% | `BezgelorWorld.Spell.AuraEffects` |
-| 19 | ProxyLinearAE | probable | 521 | 0% | `BezgelorWorld.Spell.EffectCoverage.closure/1` |
+| 19 | ProxyLinearAE | probable | 521 | 100% | `BezgelorWorld.Spell.Caster`, `BezgelorWorld.Spell.LinearProxy` +1 |
 | 20 | UnlockActionBar | probable | 4 | 100% | `BezgelorWorld.Zone.SpecHooks` |
 | 21 | SummonCreature | probable | 1951 | 100% |  |
 | 22 | HousingTeleport | hypothesis | 10 | 100% | `BezgelorWorld.Zone.HousingHooks` |
@@ -587,7 +587,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 119489 of the 131010 rows handled or visual; the dispatch handles 119540. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 120010 of the 131010 rows handled or visual; the dispatch handles 120061. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -621,6 +621,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 14 Proc | dataBits07 | How dataBits08 names the spells whose hit sets the proc off, as ModifySpellCooldown's selector: 0 a Spell4Base, 1 a Spell4, 2 a spell group (Spell4GroupList); 0 with dataBits08 0 is any spell. | probable |
 | 14 Proc | dataBits08 | The Spell4Base, Spell4 or spell group (by dataBits07) whose hit sets the proc off. | probable |
 | 14 Proc | dataBits09 | A Prerequisite the proc's holder must meet, the event's other unit the other side. | probable |
+| 19 ProxyLinearAE | dataBits00 | The Spell4 cast at each point. | probable |
 | 26 Proxy | dataBits00 | The Spell4 cast (a Spell4Base with dataBits08 = 1). | established |
 | 26 Proxy | dataBits01 | The Spell4 a periodic Proxy casts each tick (designed reading). | probable |
 | 26 Proxy | dataBits04 | Proxied casts per execution: 1, or 0xFFFFFFFF for one per target (designed reading). | probable |
@@ -663,7 +664,6 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 12 | DistanceDependentDamage | 10 of 10 | 0 | 48592, 53306, 53743, 53746, 55227, 55689, 65180, 81233 |
 | 14 | Proc | 31 of 3498 | 0 | 4435, 35478, 53791, 92542, 106000, 115276, 117192, 117193 |
 | 17 | Fluff | 72 of 10790 | 0 | 2272, 2273, 2279, 3848, 47738, 47739, 55557, 83649 |
-| 19 | ProxyLinearAE | 521 of 521 | 0 | 45566, 45567, 45605, 45606, 45607, 45628, 45633, 45635 |
 | 26 | Proxy | 30 of 16929 | 0 | 56946, 91343, 91344, 92627, 102370, 107666, 112387, 114009 |
 | 30 | SapVital | 3 of 142 | 0 | 92512, 201480, 223309 |
 | 31 | Disguise | 2 of 544 | 0 | 192730, 224745 |
@@ -690,7 +690,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2615` | id list attribute `@fields_at_caster` | 35_526 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2628` | id list attribute `@fields_at_caster` | 35_526 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:36` | id list attribute `@links` | 22522, 42148, 25951, 78061 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex:114` | id list attribute `@only_triggers` | 58_450, 52_081 | #463 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex:63` | id list attribute `@ravel_signal_left_out` | 44_214 | #746 |

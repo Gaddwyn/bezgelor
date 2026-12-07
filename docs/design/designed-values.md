@@ -269,6 +269,19 @@ Within each area the most gameplay-relevant entries come first.
   (data value, behaviour ours).
 - **ProxyRandomExclusive:** weighted pick, so the Spellslinger auto-attack is
   50/50 Pistol Shot 1 / 2. Where: `spell/support_effects.ex`. Status: designed.
+- **ProxyLinearAE places its casts on a line** (2026-12-07): a ProxyLinearAE row (Spell4Effects
+  type 19; 521 rows in 141 spells; the client only names the type, NexusForever has no handler)
+  makes the caster cast dataBits00 at dataBits03 points from the unit the row hits. The line
+  leaves at dataBits01 degrees from the caster's facing; its first point is dataBits02 m out, the
+  next ones dataBits06 m apart along it (turned by dataBits05 degrees, 12 rows), cast dataBits04
+  ms apart. The points are fixed when the row runs. Each cast lands at its point and draws its
+  telegraphs there, facing along the line. The later points wait for every caster, creatures
+  included (a Proxy's own delay waits only for players and opted-in creatures). The row's
+  durationTime is not used (213 of its 214 values last at least as long as the line). Basis: the
+  parent spell's own rectangle covers the points (Strafing Run 33980, 6 to 60 m behind inside its
+  rectangle 5 to 62.5 m behind; Earthen Wave 77707, its 8 m tiles every 8 m inside its 48 m
+  strip; 9 of 12 such spells exactly, the other 3 within 2 m). Where: `spell/linear_proxy.ex`,
+  `spell/caster.ex`. Status: designed.
 - **ModifySpellCooldown** modes and selectors, as the client applies the effect
   (WildStar64.exe 1.7.8.16042: factory 0x140718120 case 0x49, init 0x1405d9850
   copying dataBits00-03, apply 0x1405d9930 -> 0x14046b7f0 -> 0x14046b920; the
