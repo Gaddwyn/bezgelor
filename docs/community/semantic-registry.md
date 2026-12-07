@@ -717,7 +717,7 @@ Recorded: 13080 cases over 6540 of the 34083 eligible rows (client 1.7.8.16042, 
 ### Open questions: values the data uses whose meaning is unknown
 
 * **7 Activate** (2711 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 2708 spells.
-* **15 UnitStateSet** (752 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 673 spells.
+* **15 UnitStateSet** (752 rows): A retail capture of a creature under one of these spells (a Block, an Invulnerability) being hit: the combat result and cast result the server sent.
 * **23 ActionBarSet** (405 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 389 spells.
 * **82 ChangeDisplayName** (268 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 251 spells.
 * **55 ModifySpell** (255 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 236 spells.

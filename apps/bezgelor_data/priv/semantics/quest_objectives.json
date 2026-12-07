@@ -1700,12 +1700,12 @@
    "hypotheses": [
     {
      "statement": "data is a TradeskillSchematic2 id and the item is its output",
-     "confidence": "medium",
+     "confidence": "high",
      "evidence": [
       "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
      ],
      "counter_evidence": [
-      "972 of 2520 rows name no schematic in our extract"
+      "972 of 2520 rows name no schematic: none of them belongs to a quest, and the raw table has no such ids (not an extract gap)"
      ]
     }
    ],
@@ -1719,6 +1719,11 @@
      "kind": "data-correlation",
      "source": "QuestObjective.tbl (quest_objectives.json), 2520 rows of this type",
      "note": "data names a Schematic row in 1548 of 2520 rows with non-zero data; every row has flag 0x400"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl, Quest2.tbl, TradeskillSchematic2.tbl (the raw table re-read: 2,867 rows, ids 32 to 7006, as in the extract)",
+     "note": "the 972 rows whose data names no schematic belong to no quest (no Quest2 objective column holds them) and name 248 schematic ids the client's table does not have (610-613, 727-730, 51, 577, 1994, ...): work orders for schematics removed from the client. Every row a quest holds (1,548, in 108 work-order quests, type 5) names a schematic with an output"
     }
    ],
    "consumers": [
@@ -1730,7 +1735,7 @@
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"
    ],
    "special_cases": [],
-   "next_experiment": "Check the 972 unresolved rows against TradeskillSchematic2 ids in the raw table (extract gaps?).",
+   "next_experiment": "None for the rows quests hold; the 972 orphan rows cannot be offered to a player.",
    "coverage": "Info.collect_item/1 names an item that exists"
   },
   "39": {
