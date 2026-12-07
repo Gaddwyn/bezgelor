@@ -96,6 +96,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### ✨ New Features
 
+- Path content that depends on your current path episode, or on how many of an episode's missions you have finished, now appears when it should. (Community contribution)
 - More conditions now work: path mission progress, achievement checklist steps, public event objective counts and a particular creature being nearby. (Community contribution)
 - Many conditions the game checks now work as in the original: health, shield and resource thresholds, faction and reputation, challenges, path level and missions, and the items, AMPs, dyes, costumes and pet flairs you already own. (Community contribution)
 - Northern Wilds: handing in Empowered Tower now plays the cinematic of the Ancient Tower powering up. (Community contribution)

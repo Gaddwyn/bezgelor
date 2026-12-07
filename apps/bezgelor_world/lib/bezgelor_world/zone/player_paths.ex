@@ -838,13 +838,16 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   # ---------------------------------------------------------------------------
 
   @doc """
-  What the path prerequisites (types 54, 67, 91, 155) read about a player, as the
-  client holds it: `:path_level`, the active path's level, and `:path_missions`,
+  What the path prerequisites (types 53, 54, 61, 67, 91, 155) read about a player, as
+  the client holds it: `:path_level`, the active path's level, and `:path_missions`,
   mission id => `%{row, progress}` for the current episode's missions (the only
   ones the client knows: ServerPathEpisodeProgress of the current episode, its
-  missions for the player's faction, saved progress or new).
+  missions for the player's faction, saved progress or new); `:path_episode`, the
+  current episode id; `:path_completed`, the ids of every mission the player has
+  completed; `:path_faction`, the player's faction (which missions an episode has
+  for them).
   """
-  @spec unit_view(map()) :: %{path_level: pos_integer(), path_missions: map()}
+  @spec unit_view(map()) :: map()
   def unit_view(%{path: %{active: active, episode: episode} = path} = info) when is_integer(active) do
     level =
       case path.entries do
@@ -863,7 +866,16 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
           %{}
       end
 
-    %{path_level: level, path_missions: missions}
+    completed =
+      for {id, progress} <- path.missions, Map.get(progress, :completed) == true, into: MapSet.new(), do: id
+
+    %{
+      path_level: level,
+      path_missions: missions,
+      path_episode: episode,
+      path_completed: completed,
+      path_faction: Map.get(info.character, :faction_id)
+    }
   end
 
   def unit_view(_info), do: %{}

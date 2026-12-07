@@ -84,6 +84,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       complete (67), the active path's level (91), mission `objectId`'s GetMissionState
       (155). Only the current episode's missions are known to the client. Reads
       `:path_level` and `:path_missions` (`Zone.PlayerPaths.unit_view/1`).
+    * 53 PathEpisode, 61 PathMissionCount (path) - the current path episode is `value`
+      (53), and how many missions of episode `objectId` (0: the current one) are complete,
+      compared with `value` (61). Reads `:path_episode`, `:path_completed` and
+      `:path_faction` (`Zone.PlayerPaths.unit_view/1`).
     * 10, 13, 16, 51, 107, 125, 143, 196, 215 - read in the client with the help of a
       community table of its prerequisite processors: the local player's display gender
       (10), an item equipped (13), the distance to a WorldLocation2 of the unit's world
@@ -336,6 +340,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_path_mission_active 54
   @type_path_mission_complete 67
   @type_path_level 91
+  @type_path_episode 53
+  @type_path_mission_count_in_episode 61
   @type_path_mission_state 155
   @type_gender 10
   @type_item_equipped 13
@@ -422,6 +428,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_path_mission_active,
                    @type_path_mission_complete,
                    @type_path_level,
+                   @type_path_episode,
+                   @type_path_mission_count_in_episode,
                    @type_path_mission_state,
                    @type_gender,
                    @type_item_equipped,
@@ -601,6 +609,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :known_dye_ramps,
         :path_level,
         :path_missions,
+        :path_episode,
+        :path_completed,
+        :path_faction,
         :abilities,
         :action_set,
         :amps,
@@ -1153,6 +1164,38 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     case Map.get(unit, :path_level) do
       nil -> :unhandled
       level -> compare_value(comparison, level, value)
+    end
+  end
+
+  # PathEpisode (53): the current path episode is `value`, Equal, or is not, NotEqual
+  # (0x14049fd80: the path manager's current episode, +0x58, whose row id is compared). All
+  # 33 conditions are Equal with `objectId` 0. No current episode: Equal false.
+  defp condition_met?({@type_path_episode, comparison, _object_id, episode_id}, unit) do
+    if Map.has_key?(unit, :path_episode),
+      do: yes_no(comparison, Map.get(unit, :path_episode) == episode_id and episode_id != 0),
+      else: :unhandled
+  end
+
+  # PathMissionCount (61): how many missions of episode `objectId` (0: the current one) are
+  # complete, against `value`, any comparison (0x14049fef0 -> 0x1404a1aa0: the episode from
+  # the manager's tree +0x40 by id, or its current one +0x58; each of its missions whose
+  # vfunc +0x38 says complete counts). The data: episode ids in `objectId` (12, 13, 16,
+  # 36-41, 282-285), counts 1-10 in `value`, Equal or GreaterOrEqual. Counted here from the
+  # player's completed missions (`:path_completed`) among the episode's missions for their
+  # faction; the client counts only an episode it was sent (designed: any episode).
+  defp condition_met?({@type_path_mission_count_in_episode, comparison, episode_id, value}, unit) do
+    with %MapSet{} = completed <- Map.get(unit, :path_completed),
+         episode when is_integer(episode) and episode > 0 <-
+           if(episode_id == 0, do: Map.get(unit, :path_episode), else: episode_id) do
+      done =
+        episode
+        |> BezgelorData.Paths.episode_missions(Map.get(unit, :path_faction))
+        |> Enum.count(&MapSet.member?(completed, &1.id))
+
+      compare_value(comparison, done, value)
+    else
+      nil -> :unhandled
+      _ -> compare_value(comparison, 0, value)
     end
   end
 

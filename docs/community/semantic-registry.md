@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
-| Prerequisites | 273 | 64 | 21 | 146 | 42 | 44026 of 49184 (90%) | 0 |
+| Prerequisites | 273 | 65 | 22 | 144 | 42 | 44084 of 49184 (90%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119594 of 131010 (91%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -130,13 +130,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 64 | 21 | 146 | 42 | 273 |
+| prerequisiteTypeId values | 65 | 22 | 144 | 42 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **44026 of 49184** (90%);
-* conditions of established or probable values: **43261 of 43521** (99%);
+* all conditions: **44084 of 49184** (90%);
+* conditions of established or probable values: **43319 of 43579** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -192,13 +192,13 @@ Handled means our code has a generic route that could complete the condition; wh
 | 50 | Unknown50 | hypothesis | 450 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 51 | ItemQuantity | established | 119 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 52 | Path | established | 552 | 100% | `BezgelorWorld.Spell.Prerequisite` |
-| 53 | PathEpisode | hypothesis | 33 | 0% |  |
+| 53 | PathEpisode | established | 33 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 54 | PlayerPathMission | established | 256 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 55 | Unknown55 | unknown | 4 | 0% |  |
 | 56 | CCState | established | 124 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 59 | SpellStack | established | 909 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 60 | Spell60 | hypothesis | 126 | 100% |  |
-| 61 | PathMissionCount | hypothesis | 25 | 0% |  |
+| 61 | PathMissionCount | probable | 25 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.PlayerPaths.unit_view/1` |
 | 62 | ScanCreature | hypothesis | 4 | 0% |  |
 | 63 | Unknown63 | unknown | 4 | 0% |  |
 | 64 | Unknown64 | hypothesis | 107 | 100% | `BezgelorWorld.Spell.Prerequisite` |
