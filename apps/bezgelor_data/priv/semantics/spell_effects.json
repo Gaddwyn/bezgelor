@@ -1928,6 +1928,11 @@
           "kind": "client-table",
           "source": "en-US ability tooltips (texts.json)",
           "note": "\"Rushes forward $(eff=72396.data02raw) meters\" (15.0); \"Launches a healing probe forward $(eff=230269.data01f)m\" (30.0)"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Spell4Effects.tbl, Spell4.tbl (tiers of one Spell4Base)",
+          "note": "kind 8 on the caster (167 rows: Rip Blink to Target, Shadow Step, Burrowed Ambush, the lunging Bite and Strike) moves it to its target as kind 9 does: Envelop's first tier (2566) has kind 8 where its tiers 2-4 (3559-3561) have kind 9"
         }
       ],
       "consumers": [
@@ -1935,7 +1940,8 @@
       ],
       "tests": [
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
-        "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+        "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+        "apps/bezgelor_world/test/spell/forced_move_blink_test.exs"
       ],
       "special_cases": [],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
@@ -4091,9 +4097,16 @@
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
-        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@only_triggers",
-         "ids": [58450, 52081], "issue": "#463",
-         "reason": "the Engineer's and Medic's On Start passives are cast for their trigger-251 rows only; their other rows would give every character tier effects until each row's condition is understood"}
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex",
+          "match": "@only_triggers",
+          "ids": [
+            58450,
+            52081
+          ],
+          "issue": "#463",
+          "reason": "the Engineer's and Medic's On Start passives are cast for their trigger-251 rows only; their other rows would give every character tier effects until each row's condition is understood"
+        }
       ],
       "next_experiment": "The trigger enum (dataBits00) is designed (docs/research/2026-10-10-spell-effects.md); the client has no proc trigger enum. A retail combat log with proc timings would settle the common triggers.",
       "columns": {
@@ -11839,7 +11852,17 @@
         "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [{"where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex", "match": "@ravel_signal_left_out", "ids": [44214], "issue": "#746", "reason": "The RavelSignal row of Spell4 44214 is left out of its ServerSpellGo: it is the one difference from the working portal spell, and its move crashed the client. A guess, not yet tried in the client."}],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
+          "match": "@ravel_signal_left_out",
+          "ids": [
+            44214
+          ],
+          "issue": "#746",
+          "reason": "The RavelSignal row of Spell4 44214 is left out of its ServerSpellGo: it is the one difference from the working portal spell, and its move crashed the client. A guess, not yet tried in the client."
+        }
+      ],
       "next_experiment": "Decompile the reader of the type (it calls into the Ravel runtime) and see whether a signal id reaches the server; a retail capture of ServerSpellGo for 37270.",
       "columns": {
         "dataBits00": {

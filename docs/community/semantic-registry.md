@@ -12,7 +12,7 @@ Statuses: **established** (the client's code or several independent sources agre
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
 | Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
-| Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
+| Spell effects | 151 | 15 | 38 | 18 | 80 | 119708 of 131010 (91%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -442,8 +442,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **119540 of 131010** (91%);
-* rows of established or probable values: **108659 of 112099** (97%);
+* all rows: **119708 of 131010** (91%);
+* rows of established or probable values: **108827 of 112099** (97%);
 * special cases: **5** registered; the lint finds 5 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -453,7 +453,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 0 | None | unknown | 18 | 0% |  |
 | 1 | VitalModifier | probable | 2049 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Spell.Vital` |
 | 2 | SpellCounter | unknown | 200 | 0% |  |
-| 3 | ForcedMove | probable | 4645 | 84% | `BezgelorWorld.Spell.SupportEffects` |
+| 3 | ForcedMove | probable | 4645 | 88% | `BezgelorWorld.Spell.SupportEffects` |
 | 4 | CCStateSet | established | 7185 | 94% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.InterruptArmor` |
 | 5 | Transference | established | 559 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Spell.DamageCalculator.base_value/3` |
 | 6 | SummonVehicle | unknown | 12 | 0% |  |
@@ -587,7 +587,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 119489 of the 131010 rows handled or visual; the dispatch handles 119540. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 119489 of the 131010 rows handled or visual; the dispatch handles 119708. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -655,7 +655,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | effectType | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
-| 3 | ForcedMove | 735 of 4645 | 0 | 1536, 1611, 1613, 1615, 1619, 1621, 1623, 1627 |
+| 3 | ForcedMove | 567 of 4645 | 0 | 1536, 1611, 1613, 1619, 1621, 1623, 1627, 1629 |
 | 4 | CCStateSet | 463 of 7185 | 0 | 2087, 2408, 2409, 4199, 4523, 5797, 7533, 7817 |
 | 8 | Damage | 39 of 29445 | 0 | 852, 3138, 6512, 9960, 42958, 48887, 50037, 50097 |
 | 9 | FactionSet | 186 of 186 | 0 | 429, 1323, 1432, 1529, 1766, 2796, 3259, 6741 |

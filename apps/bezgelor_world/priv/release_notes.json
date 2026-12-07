@@ -343,6 +343,10 @@
     ],
     "fixed": [
       {
+        "text": "Creatures whose attack lunges or blinks to their target, such as many bites and strikes, now reach it instead of attacking from where they stood.",
+        "credit": "Community contribution"
+      },
+      {
         "text": "The Stuck window's Resurrect button now works: after a 10 second cast you die, and the death window offers only Wake at Holo-Crypt, which takes you away. It cannot be used in combat, and it is greyed for 20 minutes after use.",
         "credit": "Community contribution"
       },

@@ -267,6 +267,11 @@ Within each area the most gameplay-relevant entries come first.
 - **ForcedMove (Gate):** moves the caster `dataBits02` metres (20) along its
   facing, height kept. Where: `spell/support_effects.ex`. Status: designed
   (data value, behaviour ours).
+- **ForcedMove kind 8 on the caster goes to its target** (2026-12-07): as kind 9, stopping 1.5 m
+  short of the primary target; without one nothing moves. Basis: Envelop's first tier (2566) is
+  kind 8 where its other tiers are kind 9, and the 167 such rows are blinks and lunges to a target
+  (Rip Blink to Target, Shadow Step, Burrowed Ambush, Bite, Strike). Where: `spell/support_effects.ex`.
+  Status: designed.
 - **ProxyRandomExclusive:** weighted pick, so the Spellslinger auto-attack is
   50/50 Pistol Shot 1 / 2. Where: `spell/support_effects.ex`. Status: designed.
 - **ModifySpellCooldown** modes and selectors, as the client applies the effect

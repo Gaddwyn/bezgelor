@@ -397,7 +397,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   #             "damage and knockback" rows)
   #   9, 10   - to the target: the caster to its primary target (Pounce,
   #             False Retreat's return), a target pulled to the caster
-  #   8, 13   - a target pulled to the caster
+  #   8, 13   - a target pulled to the caster; the caster itself to its primary
+  #             target (8 on the caster: Rip Blink to Target, Shadow Step,
+  #             Burrowed Ambush, the creatures' lunging Bite and Strike)
   # Others (5 knock-up, 11 trampoline, 2 warp) move nothing horizontally.
   @move_forward [0, 1, 3]
   @move_away [4, 12]
@@ -411,7 +413,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   defp self_move(mode, caster, distance, _target) when mode in @move_away,
     do: forward(caster.position, yaw(caster), -distance)
 
-  defp self_move(mode, caster, _distance, %{position: to}) when mode in @move_to,
+  defp self_move(mode, caster, _distance, %{position: to}) when mode in @move_to or mode in @move_pull,
     do: toward(caster.position, to, @stop_short)
 
   defp self_move(_mode, _caster, _distance, _target), do: nil
