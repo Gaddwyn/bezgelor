@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
 | Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 158 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
 ## Quest objective types
@@ -759,7 +759,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **1248 of 3703** (34%);
 * rows of established or probable values: **1198 of 3581** (33%);
-* special cases: **156** registered; the lint finds 156 per-id code paths in the implementation (0 unlisted).
+* special cases: **158** registered; the lint finds 158 per-id code paths in the implementation (1 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -768,7 +768,7 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | events | event rows | objectives | handled generically | scripted | no event row | not handled |
 |---|---:|---:|---:|---:|---:|---:|
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
-| dungeon | 145 | 1159 | 432 | 139 | 0 | 588 |
+| dungeon | 145 | 1159 | 432 | 141 | 0 | 586 |
 | expedition | 9 | 207 | 125 | 1 | 0 | 81 |
 | no_definition | 349 | 2041 | 537 | 0 | 0 | 1504 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
@@ -781,7 +781,7 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | 2 | CollectItem | hypothesis | 6 | 0% | 0 | `BezgelorWorld.PublicEvent.credit/4` |
 | 3 | ActivateTargetGroup | established | 253 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 3 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
-| 5 | Script | established | 1068 | 1% | 111 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
+| 5 | Script | established | 1068 | 1% | 113 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
 | 6 | ParticipantsInTriggerVolume | established | 245 | 67% | 0 | `BezgelorWorld.PublicEvent.tick/3`, `BezgelorWorld.Zone.PublicEvents.presence/2` |
 | 7 | InteractDepot | established | 45 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 8 | KillEventObjectiveUnit | probable | 268 | 7% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
@@ -881,7 +881,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 1 | KillEventUnit | 21 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
 | 3 | ActivateTargetGroup | 15 of 253 | 0 | 407, 528, 529, 530, 531, 536, 537, 538 |
 | 4 | ActivateTargetGroupChecklist | 3 of 102 | 0 | 403, 404, 3079 |
-| 5 | Script | 932 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
+| 5 | Script | 930 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
 | 6 | ParticipantsInTriggerVolume | 80 of 245 | 0 | 267, 790, 1273, 1438, 1456, 1489, 1585, 1615 |
 | 8 | KillEventObjectiveUnit | 245 of 268 | 0 | 13, 37, 179, 185, 194, 202, 218, 253 |
 | 9 | ScriptWithoutCount | 118 of 132 | 0 | 275, 309, 489, 814, 878, 879, 883, 884 |
@@ -999,22 +999,24 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:67` | event objective id in a content script `@trogun_objective 449` | 449 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:68` | event objective id in a content script `@challenges [845, 847, 975, 976, 977]` | 845, 847, 975, 976, 977 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:415` | event objective id in a content script `def on_objective_status(459, 5, _ctx), do: [{:signal, :map, :defenses_down, nil}]` | 459 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:42` | event objective id in a content script `@timer_bonus 3204` | 3204 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:44` | event objective id in a content script `@selene_objective 492` | 492 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:46` | event objective id in a content script `@deathless 1506` | 1506 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:47` | event objective id in a content script `@no_falling 2211` | 2211 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:48` | event objective id in a content script `@full_health 2212` | 2212 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:49` | event objective id in a content script `@resonance 2383` | 2383 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:50` | event objective id in a content script `@molten 2384` | 2384 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:51` | event objective id in a content script `@splatter 2385` | 2385 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:52` | event objective id in a content script `@heartseeker 2386` | 2386 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:53` | event objective id in a content script `@blink 2387` | 2387 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:54` | event objective id in a content script `@prisoner_objective 1504` | 1504 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:55` | event objective id in a content script `@spores_objective 497` | 497 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:56` | event objective id in a content script `@challenges [1504, 1506, 2211, 2212, 2383, 2384, 2385, 2386, 2387]` | 1504, 1506, 2211, 2212, 2383, 2384, 2385, 2386 ... | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:222` | event objective id in a content script `{[{:public_event, :activate, @ritual, 677}, {:timer, {:wave, 1}, 500}], %{state \| ritual: :running}}` | 677 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:300` | event objective id in a content script `{[{:public_event, :advance, @ritual, 677, 1}] ++ hurt ++ lost ++ next ++ done, state}` | 677 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:393` | event objective id in a content script `{:public_event, :advance, @event, 655, 1},` | 655 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:45` | event objective id in a content script `@timer_bonus 3204` | 3204 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:47` | event objective id in a content script `@selene_objective 492` | 492 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:49` | event objective id in a content script `@deathless 1506` | 1506 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:50` | event objective id in a content script `@no_falling 2211` | 2211 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:51` | event objective id in a content script `@full_health 2212` | 2212 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:52` | event objective id in a content script `@resonance 2383` | 2383 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:53` | event objective id in a content script `@molten 2384` | 2384 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:54` | event objective id in a content script `@splatter 2385` | 2385 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:55` | event objective id in a content script `@heartseeker 2386` | 2386 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:56` | event objective id in a content script `@blink 2387` | 2387 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:57` | event objective id in a content script `@prisoner_objective 1504` | 1504 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:58` | event objective id in a content script `@spores_objective 497` | 497 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:60` | event objective id in a content script `@kill_enemies 5346` | 5346 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:61` | event objective id in a content script `@no_burn 1503` | 1503 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:62` | event objective id in a content script `@challenges [1503, 1504, 1506, 2211, 2212, 2383, 2384, 2385, 2386, 2387]` | 1503, 1504, 1506, 2211, 2212, 2383, 2384, 2385 ... | **unlisted** |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:231` | event objective id in a content script `{[{:public_event, :activate, @ritual, 677}, {:timer, {:wave, 1}, 500}], %{state \| ritual: :running}}` | 677 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:309` | event objective id in a content script `{[{:public_event, :advance, @ritual, 677, 1}] ++ hurt ++ lost ++ next ++ done, state}` | 677 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex:420` | event objective id in a content script `{:public_event, :advance, @event, 655, 1},` | 655 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden_bosses.ex:21` | event objective id in a content script `def on_objective_status(482, 3, _ctx), do: [{:signal, :map, "", nil}]` | 482 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden_bosses.ex:30` | event objective id in a content script `def on_objective_status(678, 1, _ctx), do: [{:signal, :map, "", nil}]` | 678 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/skullcano.ex:44` | event objective id in a content script `@timer_bonus 3203` | 3203 | #242 |

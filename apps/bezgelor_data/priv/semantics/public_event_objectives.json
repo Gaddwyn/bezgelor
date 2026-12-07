@@ -2633,6 +2633,24 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@no_burn 1503",
+     "ids": [
+      1503
+     ],
+     "issue": "#242",
+     "reason": "A dungeon or expedition script names objective 1503 (type 5, Challenge) of event 166 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@kill_enemies 5346",
+     "ids": [
+      5346
+     ],
+     "issue": "#242",
+     "reason": "A dungeon or expedition script names objective 5346 (type 5, Optional) of event 166 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
      "match": "@blink 2387",
      "ids": [
       2387
