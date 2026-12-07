@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7774 of 10031 (77%) | 4 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7791 of 10031 (78%) | 4 |
 | Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -29,8 +29,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/quest_objectives.json`](../../apps
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **7774 of 10031** (77%);
-* rows of established or probable values: **7692 of 9648** (80%);
+* all rows: **7791 of 10031** (78%);
+* rows of established or probable values: **7709 of 9648** (80%);
 * special cases: **4** registered; the lint finds 4 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -63,7 +63,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 28 | Unknown28 | hypothesis | 5 | 60% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 29 | Unknown29 | unknown | 2 | 0% |  |
 | 31 | Unknown31 | unknown | 260 | 0% |  |
-| 32 | VirtualCollect | probable | 709 | 86% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3` |
+| 32 | VirtualCollect | probable | 709 | 89% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3` +1 |
 | 33 | CraftSchematic | probable | 215 | 34% | `BezgelorWorld.Tradeskills.QuestHooks` |
 | 35 | SpellSuccess3 | hypothesis | 10 | 100% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
 | 36 | SpellSuccess4 | hypothesis | 6 | 100% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
@@ -97,7 +97,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 21 | GatheResource | 1 of 10 | 0 | 8774 |
 | 22 | EnterArea | 3 of 511 | 0 | 6652, 6656, 13975 |
 | 23 | ActivateTargetGroup | 7 of 96 | 0 | 6653, 6657, 8323, 9393, 9819, 12978, 12979 |
-| 32 | VirtualCollect | 96 of 709 | 0 | 6807, 8037, 8584, 8832, 9554, 12655, 12656, 12663 |
+| 32 | VirtualCollect | 79 of 709 | 0 | 6807, 8037, 8584, 8832, 9554, 12655, 12656, 12663 |
 | 33 | CraftSchematic | 141 of 215 | 0 | 8054, 8055, 8056, 8057, 8058, 8059, 8062, 8063 |
 | 38 | ObtainSchematic | 972 of 2520 | 0 | 10615, 10616, 10617, 10618, 10619, 10620, 10621, 10622 |
 | 41 | PvPKills | 2 of 2 | 0 | 18918, 19379 |
@@ -111,9 +111,9 @@ Handled means our code has a generic route that could complete the row; whether 
 | where | kind | ids | issue |
 |---|---|---|---|
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:89` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:477` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1286` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1293` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:517` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1328` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1335` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
 
 ### Open questions: values the data uses whose meaning is unknown
 

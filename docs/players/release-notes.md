@@ -137,6 +137,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### 🔧 Fixes
 
+- More quest steps that ask you to collect something now count when you kill or use what Jabbithole's records say gives it, among them Lucido's Last Nap, Refrigerator Raiders and Scrolls of Flamedancer Lore. (Community contribution, with thanks to Jabbithole)
 - The Stuck window's Resurrect button now works: after a 10 second cast you die, and the death window offers only Wake at Holo-Crypt, which takes you away. It cannot be used in combat, and it is greyed for 20 minutes after use. (Community contribution)
 - Gaining a level while dead no longer leaves you unable to be revived.
 - Telekinetic Storm, Pyrokinetic Flame, Unsteady Miasma and other field abilities now deal their damage every second for their full duration instead of hitting once. (Reported by players)
