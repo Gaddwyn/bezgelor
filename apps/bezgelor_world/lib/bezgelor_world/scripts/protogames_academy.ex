@@ -9,9 +9,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     * the **gauntlet**: seven bosses, one at a time. The rooms overlap and bosses 4-6 share an arena, so the
       first boss stands at the start and each next one is spawned (`Scripts.Expedition.phase_actions/3`, the
       spawns' `phase`) after the one before it is down. The group takes a "teleporter" between assessments
-      (objectives 4500 / 4501): 20 s after a boss falls (time for the loot) everybody is put at the gather
+      (objectives 4500 / 4501): 20 s after a boss falls (time for the loot) everybody is teleported to the gather
       volume of the next assessment (`routes.transfers` of the data: Gromka's room, the first room again for
-      Iruki, the Seminar, the Review Zone) and the boss appears 6 s later;
+      Iruki, the Seminar, the Review Zone) and the boss appears 6 s later. The ordinary teleport (`{:teleport, ...}`:
+      the connection, a loading screen, the same instance), not a push: a push is a SetPosition entity command,
+      which the client ignores for the unit it moves itself, so on 1.1.3 nobody left Invulnotron's room;
     * the **challenges** (the event holds them unless a script fails them): a death fails Immortal (4436) and
       Deathless in the Dungeon (5156); a Shield and Destroy that completes fails Can't Hold Us Back (4437);
       Gromka's Flamethrower or Flame Wave hitting a player fails Dodge This (4438); Meteor Fire, Stay Off
@@ -170,7 +172,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
           spawn_boss(index, ctx)
 
         place ->
-          [{:push, :players, position(place)}, {:timer, {:appear, index}, @arrive_ms}]
+          [{:teleport, :players, %{world_id: @world, position: position(place)}}, {:timer, {:appear, index}, @arrive_ms}]
       end
     end
   end
