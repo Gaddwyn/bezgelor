@@ -1552,12 +1552,12 @@
    "hypotheses": [
     {
      "statement": "data is a TradeskillSchematic2 id",
-     "confidence": "medium",
+     "confidence": "high",
      "evidence": [
       "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
      ],
      "counter_evidence": [
-      "only 74 of 215 rows resolve"
+      "only 74 of 215 rows resolve, and the other 141 belong to no quest"
      ]
     },
     {
@@ -1566,7 +1566,9 @@
      "evidence": [
       "texts name an item ('Craft $item=12586')"
      ],
-     "counter_evidence": []
+     "counter_evidence": [
+      "data is not the item the text names in any of the 141 unresolved rows (no schematic outputs it, and 120 of the values are not item ids)"
+     ]
     }
    ],
    "evidence": [
@@ -1579,6 +1581,11 @@
      "kind": "data-correlation",
      "source": "QuestObjective.tbl (quest_objectives.json), 215 rows of this type",
      "note": "data names a Schematic row in 74 of 215 rows with non-zero data: most rows name no TradeskillSchematic2 row, so data may be another id"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl, Quest2.tbl, TradeskillSchematic2.tbl",
+     "note": "the 141 rows whose data names no schematic belong to no quest (no Quest2 objective column holds them) and name ids the client's table does not have (40-60, ...: 'Craft $item=12586 for Wyll Steelblade'): work orders for schematics removed from the client. Every row a quest holds (74) names a schematic"
     }
    ],
    "consumers": [
@@ -1589,7 +1596,7 @@
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"
    ],
    "special_cases": [],
-   "next_experiment": "Compare data with the item the text names ($item=...) and TradeskillSchematic2.item2IdOutput.",
+   "next_experiment": "None for the rows quests hold; the 141 orphan rows cannot be offered to a player.",
    "coverage": "data names an existing TradeskillSchematic2 row"
   },
   "35": {
