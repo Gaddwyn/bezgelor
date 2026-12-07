@@ -209,6 +209,9 @@ defmodule BezgelorWorld.Spell.Unit do
       # SpellEffectTypes it is immune to (SpellEffectImmunity auras: Spell.Caster).
       effect_immunities:
         creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.effect_immunities(),
+      # Spells it is immune to (SpellImmunity auras: Spell.Caster).
+      spell_immunities:
+        creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.spell_immunities(),
       # A class pet's owner (Zone.Pets; Zone.Duels counts pets for their owners).
       owner_guid: get_in(spawn_def, [:pet, :owner]),
       # The residence a housing plug or house belongs to (prerequisites 182, 186, 260).

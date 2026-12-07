@@ -5719,6 +5719,10 @@ defmodule BezgelorWorld.Zone.Instance do
       :effect_immunities,
       BezgelorWorld.Spell.Auras.effect_immunities(Map.get(info, :auras, %{}))
     )
+    |> Map.put(
+      :spell_immunities,
+      BezgelorWorld.Spell.Auras.spell_immunities(Map.get(info, :auras, %{}))
+    )
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])
     # The creatures its client is not shown (BezgelorWorld.Sight.in_view?/3).

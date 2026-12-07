@@ -269,6 +269,15 @@ Within each area the most gameplay-relevant entries come first.
   (data value, behaviour ours).
 - **ProxyRandomExclusive:** weighted pick, so the Spellslinger auto-attack is
   50/50 Pistol Shot 1 / 2. Where: `spell/support_effects.ex`. Status: designed.
+- **SpellImmunity names spells by Spell4, Spell4Base or group** (2026-12-07): a SpellImmunity row
+  (Spell4Effects type 32; 53 rows in 32 spells; the client builds nothing for the type) lasts as an
+  aura while its duration runs (or until removed), and its holder is left out of every row of the
+  spells it names, cast by anyone else: dataBits00 0 a Spell4 (dataBits01), 1 a Spell4Base, 2 a spell
+  group (Spell4Aura.spell4GroupListId). A damage row shows the holder immune. Basis: the names of the
+  spells and their targets (Hazmat Protection names Peasant's Pox; Knockback Immunity group 2, whose
+  174 members are knockbacks; Boss Interrupt Immunity groups 34 and 127, the stuns and the
+  interrupts). Rows with no duration and no until-removed flag are not kept, as for the other lasting
+  types. Where: `spell/aura_effects.ex`, `spell/caster.ex`. Status: designed.
 - **ModifySpellCooldown** modes and selectors, as the client applies the effect
   (WildStar64.exe 1.7.8.16042: factory 0x140718120 case 0x49, init 0x1405d9850
   copying dataBits00-03, apply 0x1405d9930 -> 0x14046b7f0 -> 0x14046b920; the

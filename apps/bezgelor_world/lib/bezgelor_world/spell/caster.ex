@@ -3196,12 +3196,13 @@ defmodule BezgelorWorld.Spell.Caster do
     flags = Map.get(effect, :targetFlags, 0)
     type = Map.get(effect, :effectType, 0)
 
-    # SpellEffectImmunity (Spell.AuraEffects): a target immune to the row's effect type is
-    # left out of it (its flags cleared for this row only); a damage row shows it immune.
+    # SpellEffectImmunity and SpellImmunity (Spell.AuraEffects): a target immune to the row's
+    # effect type, or to its spell (`spell_immune?/3`), is left out of it (its flags cleared for
+    # this row only); a damage row shows it immune.
     case for(
            {t, i} <- Enum.with_index(targets),
            Bitwise.band(t.flags, flags) != 0,
-           immune?(t.unit, type, caster_unit),
+           immune?(t.unit, type, caster_unit) or spell_immune?(t.unit, spell4, caster_unit),
            do: i
          ) do
       [] ->
@@ -3242,6 +3243,27 @@ defmodule BezgelorWorld.Spell.Caster do
     do:
       unit.guid != caster_unit.guid and
         MapSet.member?(Map.get(unit, :effect_immunities) || MapSet.new(), type)
+
+  @doc """
+  Is `unit` immune to `spell4` (a SpellImmunity aura, `:spell_immunities`, `Spell.AuraEffects`)
+  when `caster_unit` casts it? Selector 0 names the Spell4, 1 its Spell4Base, 2 a spell group
+  it is in. Not against the unit's own spells.
+  """
+  @spec spell_immune?(map(), map(), map()) :: boolean()
+  def spell_immune?(unit, spell4, caster_unit) do
+    case Map.get(unit, :spell_immunities) do
+      [_ | _] = immunities when unit.guid != caster_unit.guid ->
+        Enum.any?(immunities, &spell_matches?(&1, spell4))
+
+      _ ->
+        false
+    end
+  end
+
+  defp spell_matches?({0, id}, spell4), do: spell4.id == id
+  defp spell_matches?({1, id}, spell4), do: Map.get(spell4, :base_spell_id) == id
+  defp spell_matches?({2, group}, spell4), do: group in Store.get_spell4_groups(spell4.id)
+  defp spell_matches?(_immunity, _spell4), do: false
 
   # CombatLogImmune: the client shows the hit as immune.
   defp immune_log(caster_unit, victim, spell4) do

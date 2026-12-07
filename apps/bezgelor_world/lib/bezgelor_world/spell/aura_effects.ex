@@ -30,6 +30,14 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       tutorial's "Turret Immune" 85474, 4 CCStateSet in "Immune to CCStates", 3 ForcedMove
       in "Immune to Force Move", 2 SpellCounter in "Immune to Spell Counter (Interrupt)").
       `Spell.Caster` leaves an immune unit out of such rows from other casters.
+    * SpellImmunity (32): `spell_immunity` `{selector, id}`, the spells the holder is immune
+      to: dataBits00 the selector, dataBits01 the id. 0 a Spell4 (Fire Blast 48020, Hazmat
+      Protection's Peasant's Pox 31220), 1 a Spell4Base (the mask carriers' Sprint 1316), 2 a
+      spell group (Spell4Aura.spell4GroupListId): 2 the knockbacks of "Knockback Immunity", 34
+      the stuns and 127 the interrupts of "Boss Interrupt Immunity", 36 the roots of "Immobile
+      Counter". `Spell.Caster` leaves an immune unit out of every row of such a spell from
+      other casters. The client builds nothing for the type (its effect factory takes the
+      default case): designed reading of the columns, from the names.
     * Stealth (83): `stealth: true`.
     * AggroImmune (77): `aggro_immune: true` while it has an end (`aggro_immune_row?/1`):
       creatures don't start a fight with a player who holds it
@@ -78,6 +86,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_threat_modification 0x2E
   @effect_modify_interrupt_armor 0x34
   @effect_spell_effect_immunity 0x4F
+  @effect_spell_immunity 0x20
   @effect_spell_dispel 0x35
   @effect_facility_modification 0x47
   @effect_spell_force_remove 0x50
@@ -107,6 +116,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     @effect_delay_death,
     @effect_modify_interrupt_armor,
     @effect_spell_effect_immunity,
+    @effect_spell_immunity,
     @effect_stealth,
     @effect_aggro_immune,
     @effect_scale,
@@ -363,6 +373,13 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp run(@effect_spell_effect_immunity, effect, effect_id, t, index, spell4, caster, acc),
     do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{effect_immunity: Map.get(effect, :dataBits00, 0)})
+
+  # SpellImmunity (32): the spells the holder is immune to (`Spell.Caster.spell_immune?/3`).
+  defp run(@effect_spell_immunity, effect, effect_id, t, index, spell4, caster, acc),
+    do:
+      lasting(effect, effect_id, t, index, spell4, caster, acc, %{
+        spell_immunity: {Map.get(effect, :dataBits00) || 0, Map.get(effect, :dataBits01) || 0}
+      })
 
   # AggroImmune (77): while it lasts, creatures do not start a fight with its holder (the
   # holoring speed boosts and course teleports, cinematic and quest "No Aggro" auras). Only a
