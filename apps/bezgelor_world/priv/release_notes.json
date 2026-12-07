@@ -199,6 +199,10 @@
     "version": "1.1.3",
     "new": [
       {
+        "text": "Ultimate Protogames: H.M.S. Phineas's Accelerated Eradication optional now counts, failed when a marauder lives 25 seconds after its wave arrives.",
+        "credit": "Community contribution"
+      },
+      {
         "text": "Northern Wilds: handing in Empowered Tower now plays the cinematic of the Ancient Tower powering up.",
         "credit": "Community contribution"
       },

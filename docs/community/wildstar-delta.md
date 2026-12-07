@@ -3629,7 +3629,7 @@ Five-player instances at level 15 and above. 4,158 records in 9 files: reference
 | `routes.rooms.hms_phineas.rules[2]` | 2955 | derived (objective, its count) / guess (a kick is a kill); client objective 2955 |
 | `routes.rooms.hms_phineas.rules[3]` | 2956 | derived (objective, its count) / guess (a kick is a kill); client objective 2956 |
 | `routes.rooms.hms_phineas.rules[4]` | 2922 | derived (objective) / guess; client objective 2922 |
-| `routes.rooms.hms_phineas.rules[5]` | 2952 | derived (objective) / guess (not built); client objective 2952: Accelerated Eradication: do not allow any Marauder to live longer than 25 s. Not built: the age of a marauder is not tracked. |
+| `routes.rooms.hms_phineas.rules[5]` | 2952 | derived (objective, its time) / guess (the age counted from its wave's arrival); client objective 2952: a marauder of a wave still alive 25 s after the wave arrived fails it |
 | `routes.rooms.hms_phineas.rules[6]` | 2953 | derived (objective) / guess (not built); client objective 2953: Sixth Sense: as a group, do not get hit by more than 5 telegraphs within 25 s. Not built: the 25 s window has no start in any table. |
 | `routes.rooms.hms_phineas.rules[7]` | 2957 | derived (objective) / guess (not built); client objective 2957: Perfect Precision: never miss with a Cosmic Kick. Not built: the Cosmic Kick (71680) is a player action bar the kill model does not see. |
 | `routes.order` | Ultimate Protogames | Six rooms per run (reference https://wildstaronline-archive.fandom.com/wiki/Ultimate_Protogames... |
