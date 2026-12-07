@@ -9196,12 +9196,13 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The unit's current faction is `value` (Equal) or is not (NotEqual); any other comparison fails. The client asks the faction object at unit +0x118 (BaseFaction 250 asks the one at +0x110); `objectId` is unread.",
+   "meaning": "The unit's current faction is `value` (Equal) or is not (NotEqual); any other comparison fails. The client asks the faction object at unit +0x118 (BaseFaction 250 asks the one at +0x110); `objectId` is unread. The gathering tools' damage rows name their node this way (the Faction2 children of 841 Harvesting Nodes; 29471-29474).",
    "name": "Faction",
    "special_cases": [],
    "status": "established",
    "tests": [
-    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs",
+    "apps/bezgelor_world/test/spell/harvest_faction_prerequisite_test.exs"
    ]
   },
   "40": {
