@@ -5462,13 +5462,13 @@
     },
     "5": {
       "errors": [],
-      "handled": 1079,
+      "handled": 1081,
       "routes": {
         "equip": 12,
         "escort": 9,
         "event": 536,
         "follows_previous": 2,
-        "location": 330,
+        "location": 332,
         "quest_ability": 4,
         "redeem": 1,
         "reputation": 3,
@@ -5477,7 +5477,7 @@
         "undriven": 73
       },
       "rows": 1556,
-      "unhandled_count": 477,
+      "unhandled_count": 475,
       "unhandled_sample": [
         1962,
         1978,
@@ -6747,37 +6747,17 @@
     },
     "23": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 403,
+      "routes": {
+        "action": 383,
+        "gated": 20
+      },
       "rows": 405,
-      "static_handled": 0,
-      "unhandled_count": 405,
+      "static_handled": 404,
+      "unhandled_count": 2,
       "unhandled_sample": [
-        4923,
-        5237,
-        5239,
-        5318,
-        5371,
-        5788,
-        6130,
-        6802,
-        7496,
-        7549,
-        9522,
-        9799,
-        9897,
-        10438,
-        10439,
-        10440,
-        10636,
-        10697,
-        10779,
-        10797,
-        10798,
-        10825,
-        10831,
-        10832,
-        10833
+        97202,
+        189003
       ]
     },
     "24": {
@@ -8016,8 +7996,8 @@
       "errors": [],
       "handled": 29406,
       "routes": {
-        "action": 27289,
-        "gated": 1553,
+        "action": 27291,
+        "gated": 1551,
         "listed": 564
       },
       "rows": 29445,
@@ -8065,15 +8045,17 @@
     },
     "81": {
       "errors": [],
-      "handled": 5262,
+      "handled": 5261,
       "routes": {
         "gated": 237,
-        "listed": 5025
+        "listed": 5024
       },
       "rows": 5262,
       "static_handled": 5262,
-      "unhandled_count": 0,
-      "unhandled_sample": []
+      "unhandled_count": 1,
+      "unhandled_sample": [
+        101720
+      ]
     },
     "82": {
       "errors": [],
