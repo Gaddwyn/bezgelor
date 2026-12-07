@@ -12,7 +12,7 @@ Statuses: **established** (the client's code or several independent sources agre
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
 | Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
-| Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
+| Spell effects | 151 | 15 | 39 | 17 | 80 | 121077 of 131010 (92%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -436,14 +436,14 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| effectType values | 15 | 38 | 18 | 80 | 151 |
+| effectType values | 15 | 39 | 17 | 80 | 151 |
 | fields and flag values | 30 | 9 | 6 | 4 | 49 |
 | per-type data columns | 18 | 37 | 11 | 527 | 593 |
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **119540 of 131010** (91%);
-* rows of established or probable values: **108659 of 112099** (97%);
+* all rows: **121077 of 131010** (92%);
+* rows of established or probable values: **110196 of 113641** (97%);
 * special cases: **5** registered; the lint finds 5 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -518,7 +518,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 71 | FacilityModification | hypothesis | 771 | 63% | `BezgelorWorld.Spell.AuraEffects` |
 | 73 | ModifySpellCooldown | probable | 522 | 93% | `BezgelorWorld.Spell.SupportEffects` |
 | 75 | ChangeIcon | unknown | 23 | 0% |  |
-| 76 | ItemVisualSwap | hypothesis | 1542 | 0% |  |
+| 76 | ItemVisualSwap | probable | 1542 | 100% | `BezgelorWorld.Spell.AuraEffects` |
 | 77 | AggroImmune | hypothesis | 67 | 100% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Zone.CreatureCombat` |
 | 78 | GiveAbilityPointsToPlayer | probable | 1 | 100% | `BezgelorWorld.Zone.SpecHooks` |
 | 79 | SpellEffectImmunity | probable | 229 | 98% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.Caster` |
@@ -587,7 +587,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 119489 of the 131010 rows handled or visual; the dispatch handles 119540. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 121026 of the 131010 rows handled or visual; the dispatch handles 121077. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -674,6 +674,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 52 | ModifyInterruptArmor | 5 of 38 | 0 | 125840, 127966, 127967, 127968, 127969 |
 | 65 | Teleport | 1 of 389 | 0 | 15653 |
 | 73 | ModifySpellCooldown | 34 of 522 | 0 | 125955, 125969, 179929, 179932, 192334, 207203, 207204, 207205 |
+| 76 | ItemVisualSwap | 5 of 1542 | 0 | 74394, 76038, 88773, 106450, 159237 |
 | 79 | SpellEffectImmunity | 5 of 229 | 0 | 109176, 109178, 109179, 109181, 109183 |
 | 92 | AchievementAdvance | 48 of 48 | 0 | 125982, 126234, 131694, 133317, 148835, 148840, 148844, 148866 |
 | 94 | ProxyChannelVariableTime | 86 of 86 | 0 | 35137, 48688, 49051, 49052, 49053, 49054, 49055, 49059 |

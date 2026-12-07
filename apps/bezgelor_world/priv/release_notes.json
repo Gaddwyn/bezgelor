@@ -221,6 +221,10 @@
     ],
     "improved": [
       {
+        "text": "Abilities that change how a weapon or item looks while they last now show the change.",
+        "credit": "Community contribution"
+      },
+      {
         "text": "The store now shows the retail catalog: the categories, offers and prices the game sold at the end, with their discounts.",
         "credit": "Community contribution"
       },

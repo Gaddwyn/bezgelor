@@ -40,8 +40,10 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       2 a pet mini bar: 308, 96 and 1 of the 405 rows), `Zone.PlayerAuras`. 404 of the rows
       last (259 until removed, 145 timed); "Grant Tether" 72904 (Datascape) gives set 420.
     * Visual lasting effects listed for the client: DisguiseOutfit (112),
-      Scale (18), FacilityModification (71), ChangePlane (133), Disguise (31) and
-      FullScreenEffect (95) (client looks: the server keeps no display change).
+      Scale (18), ItemVisualSwap (76), FacilityModification (71), ChangePlane (133),
+      Disguise (31) and FullScreenEffect (95) (client looks: the server keeps no display
+      change). ItemVisualSwap: the client's effect factory (0x140718120) builds an effect
+      object of its own for type 76 (case 11, vtable 0x140b6df10), so it draws the swap.
 
   **Acting on auras** (`{:remove_auras, guid, selector, reason, opts}`):
 
@@ -73,6 +75,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_proc 0x0E
   @effect_fluff 0x11
   @effect_scale 0x12
+  @effect_item_visual_swap 0x4C
   @effect_proxy 0x1A
   @effect_cc_state_break 0x1B
   @effect_threat_modification 0x2E
@@ -110,6 +113,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     @effect_stealth,
     @effect_aggro_immune,
     @effect_scale,
+    @effect_item_visual_swap,
     @effect_facility_modification,
     @effect_disguise_outfit,
     @effect_change_plane,
@@ -130,6 +134,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   def visual_types,
     do: [
       @effect_scale,
+      @effect_item_visual_swap,
       @effect_facility_modification,
       @effect_disguise_outfit,
       @effect_change_plane,
@@ -383,8 +388,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp run(type, effect, effect_id, t, index, spell4, caster, acc)
-       when type in [@effect_fluff, @effect_scale, @effect_facility_modification, @effect_disguise_outfit,
-                     @effect_change_plane],
+       when type in [@effect_fluff, @effect_scale, @effect_item_visual_swap, @effect_facility_modification,
+                     @effect_disguise_outfit, @effect_change_plane],
        do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{})
 
   # Disguise (31) and FullScreenEffect (95): NexusForever's Disguise sets the target's display
