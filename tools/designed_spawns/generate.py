@@ -43,6 +43,9 @@ where the quest says they are, from the client's own tables:
     the worlds of the quest's own places and zone, or when it is a kill target
     (`guess_beside_giver`).
 
+A unit a rule places where no player can use it is stood by hand, after all the rules, on the spot
+the client data and the capture give (CORRECTED_PLACES, each with its reason and reports).
+
 An activation objective needs its `count` in distinct live units (a used unit
 counts once until it respawns). When fewer live units exist, the tool tops the
 objective up on those same markers, group members with no spawn yet first, up
@@ -116,7 +119,10 @@ _zone_family = lambda zid: None   # set in main() once the zone tables are read
 # 8873 "Straining to be Heard" (Dominion, level 28, Illium; the audit for levels 26-30): Illium is a capital, not a
 # levelling zone, so a quest above UNGATED_LEVEL was never placed; its receiver 61415 had no spawn although its objective
 # markers (WorldLocation2 40027) are in world 22.
-EXTRA_QUESTS = {8873: 22}
+# 9645 "Rock 'Em Shock 'Em" (Exile, level 10, a Shade's Eve quest in Thayd; player reports 1181, 1272, 1402): its
+# Quest2 zone (WorldZone 1) is no levelling zone, so it was never in scope; its giver and receiver, the Game Facilitator
+# 65383, stood in no world, and its receiver location (WorldLocation2 47258) is in world 51.
+EXTRA_QUESTS = {8873: 22, 9645: 51}
 # Objectives at or below BAND_1_1_LEVEL with no map marker whose unit stands at the first location of the
 # objective's QuestDirection (the client's direction arrow), as above the band, instead of guessed round the quest
 # giver. Each is named after a review, since the rule for the whole band would move ten more 1.1 placements
@@ -126,6 +132,31 @@ DIRECTION_OBJECTIVES = {
     # (33948) stood beside the quest giver on the surface, 1.37 km from the chamber; QuestDirection 171's first entry,
     # WorldLocation2 26368, is in the chamber (zone 1755), and the player reports filed there stood within 6 m of it.
     12794: 'Follow the Data (6970): the Identity Module in the Identity Core Chamber',
+}
+# Designed spawns that the rules place where no player can use them, each stood by hand on the spot the client data and
+# the capture give, after every rule has run (`correct_places`), so nothing else the rules place moves with them and the
+# 1 m rule between spawns does not apply. (world, creature, quest) -> (position, why). A correction that matches no
+# placed unit, or more than one, stops the run. Captured units are moved in designed_spawn_moves.json instead.
+CORRECTED_PLACES = {
+    # "Calling the Arkship" (4926), objective 6960 "Speak with Technician Nanci behind the Chronicle House": the rule put
+    # 18761 (Technician Nanci - Personal, never captured) on the marker WorldLocation2 13559 but 3 m to the side, since
+    # the capture's Technician Nanci - Objective (18617) stands on it, which was inside the rock behind the Chronicle
+    # House (production reports 1004 and 1818: "inside of a Rock"; 1818's player stood 3 m above her). 18617 is
+    # retail's Nanci, captured 0.06 m from the marker and shown only while 4926 is not taken (prerequisiteIdVisibility
+    # 6524), so the Nanci the step names stands on that spot; before the quest is taken both stand there.
+    (51, 18761, 4926): ((5245.442, -882.4587, -2349.449),
+                        "stood where the capture saw Technician Nanci - Objective (18617), retail's Nanci, 0.06 m from "
+                        "the marker; the ring place beside it was inside the rock (production reports 1004, 1818)"),
+    # "Portside of Starboard" (5578), objective 8685 "Free Young Migisi": the rule stood 25413 (Young Migisi - Personal
+    # Spawn on Wooden Stake) on the objective's marker WorldLocation2 17980, the hull door outside (8232 "Enter the
+    # Fortune's Fool through the hull door" has the same marker), 200 m above the room the players are in (production
+    # reports 708 and 1703, both filed inside after the kill step). QuestDirection 214 sends a player in WorldZone 1833
+    # to WorldLocation2 17981, the room where the capture has Redmoon First Mate Darguna (24100), Blackbeak (24106) and
+    # the Wooden Stake (25412) that 25413's row names; Migisi stands on that stake.
+    (51, 25413, 5578): ((3966.749, -1191.766, -140.5911),
+                        "stood on the captured Wooden Stake (25412) in the room inside the Fortune's Fool where "
+                        "QuestDirection 214 leads (WorldLocation2 17981); the marker is the hull door outside, 200 m "
+                        "above (production reports 708, 1703)"),
 }
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
@@ -139,6 +170,8 @@ PLACED_REPEATABLES = {
     # and an objective marker (WorldLocation2 19297).
     5837: 'Whitevale level 26 daily (Exile): three delivery objects 26429, 26667, 26668, objective marker 19297',
     9105: 'Whitevale level 26 daily (Dominion): the same objects, objective marker 19297',
+    # Production, 2026-12-06: 46 characters held it, none ever handed it in; nobody stood at the hand-in.
+    9645: "Rock 'Em Shock 'Em, Thayd level 10 (Shade's Eve): giver and receiver Game Facilitator 65383 at the receiver location 47258",
 }
 
 
@@ -167,6 +200,29 @@ ON_GROUND = 1.0                  # a marker this close to the terrain stands on 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
 # instance definition, not in the open world.
 TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
+
+
+def encounter_bosses():
+    """The Creature2 ids an instance names as a boss: its encounters' bosses (both difficulties, and `defeated_by`)
+    and its spawns with `role` "boss". The instance spawns them in its own map. A dungeon quest's objective to defeat
+    or activate one ("Wrathbone Must Fall", 9798: Wrathbone 67944, the last boss of Protogames Academy; quest 6837's
+    Rage Logic 32326 / 69099) has no map marker, and a guess round the quest giver put the boss in the open world
+    beside the recruiter (production reports 1077 and 1783), where he dropped the dungeon's loot. One rule, for every
+    objective role: such a boss is never guessed into the open world, and a kill of one is not listed unplaced."""
+    ids = set()
+    for f in sorted(os.listdir(DATA + 'instances')):
+        if not f.endswith('.json'):
+            continue
+        inst = json.load(open(DATA + 'instances/' + f))
+        for e in inst.get('encounters', []) or []:
+            c = e.get('creature_id')
+            ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+            ids.update(v for v in (e.get('defeated_by') or []) if isinstance(v, int))
+        for sp in inst.get('spawns', []) or []:
+            if isinstance(sp, dict) and sp.get('role') == 'boss':
+                c = sp.get('creature_id')
+                ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+    return ids
 
 # The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
 # carry it (in all 97,188 captured creature and object spawns each creation type is one
@@ -296,6 +352,7 @@ def main():
                     captured_creatures[z['world_id']].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
+    bosses = encounter_bosses()
 
     # How many live units the world data already has (captured live spawns), per creature:
     # the audit's `too_few_spawns` counts a creature's spawn places the same way, one per
@@ -746,7 +803,10 @@ def main():
                     if not mk and all(placed[(world, i)] for i in ids):
                         continue
                     if not mk:
-                        ids = [i for i in ids if not placed[(world, i)]]
+                        # An instance's boss (`encounter_bosses`) is spawned by the instance, never guessed into this world.
+                        ids = [i for i in ids if not placed[(world, i)] and i not in bosses]
+                        if not ids:
+                            continue
                     if not mk and q['conLevel'] > UNGATED_LEVEL and markers(o):
                         # The objective's markers are in another world: its units stand there (`place_missing_creatures`),
                         # or are listed unplaced when that world has no spawns (Farside, Arcterra); never round a giver here.
@@ -1033,6 +1093,8 @@ def main():
                     mk = freed_from_markers(q, o)
                 if not mk:
                     for cid in ids:
+                        if role == 'kill' and cid in bosses:
+                            continue  # stands in its instance
                         mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
                     continue
                 count = max(o.get('count', 1), 1) if role != 'talk' else 1
@@ -1135,7 +1197,8 @@ def main():
     # at the first one. A quest handed in over the communicator (Quest2 flags 0x0008) needs
     # no one there.
     VIEW_RANGE = 200.0
-    escort_quests = {r['quest_id'] for r in json.load(open(DATA + 'escort_routes.json'))['escort_routes']}
+    escort_routes = json.load(open(DATA + 'escort_routes.json'))['escort_routes']
+    escort_quests = {r['quest_id'] for r in escort_routes}
 
     # How close a receiver shown only for its quest's hand-in stands to the receiver location
     # (report 45, 94, 104, 111: "Waking Elderoot" 6302 is handed in at the espernetic interface, and
@@ -1179,6 +1242,20 @@ def main():
             e['creature_id'] in givers.get(qid, []) + receivers.get(qid, []) and sweep_zone_family(e['area_id']) is not None
             for e in out)
 
+    def escort_walks_to_hand_in(qid, loc):
+        """Does quest `qid`'s escorted unit walk to the hand-in itself? Yes unless every walked route of the quest
+        (an escort or a watch, which has a destination) ends further than MARKER_RANGE from the receiver location
+        `loc`, or in another world. Deciphering the Unknown 6878: Calidor's walk ends at the Recombination
+        Complex's door on the surface (spline 9681), and the quest is handed in inside the complex (WorldLocation2
+        25375, zone 1696, 103 m below and 154 m from the walk's end, reached by the pad): reports 1014 and 1235
+        found nobody at the marker."""
+        walks = [r for r in escort_routes if r['quest_id'] == qid and r.get('destination')]
+        if not walks:
+            return True
+        at = (loc['position0'], loc['position1'], loc['position2'])
+        return any(r.get('world_id') == loc['worldId'] and math.dist(r['destination'], at) <= MARKER_RANGE
+                   for r in walks)
+
     def place_far_receivers():
         before = len(out)
         for qid in sorted(quests):
@@ -1193,8 +1270,12 @@ def main():
                 continue
             # An escort's receiver is the escorted unit, which walks to the hand-in itself: a second,
             # standing copy at the marker would show two of him (Deciphering the Unknown 6878's Calidor,
-            # 112 m from the route, escort_test), so an escort quest keeps the 200 m view test.
-            reach = VIEW_RANGE if qid in escort_quests else MARKER_RANGE
+            # 112 m from the route, escort_test), so an escort quest keeps the 200 m view test. Only when the walk
+            # ends at the hand-in, though (`escort_walks_to_hand_in`): 6878's ends at the complex's door, and the
+            # hand-in is inside, where nobody stood (reports 1014, 1235).
+            primary_loc = wl.get(q.get('WorldLocation2IdReceiver', 0))
+            walks_there = primary_loc is None or escort_walks_to_hand_in(qid, primary_loc)
+            reach = VIEW_RANGE if qid in escort_quests and walks_there else MARKER_RANGE
             # The hand-in the map marks is the quest's own receiver location (WorldLocation2IdReceiver);
             # an alternate receiver standing at an alternate location does not stand in for it (reports
             # on Positive Probability 5843: Preceptor Alpha 13746 waits at the alternate location 9796 in
@@ -1689,6 +1770,19 @@ def main():
                    and math.dist(f['position'], e['position']) <= STACK_RADIUS for f in out)
 
     out = [e for e in out if not redundant_receiver(e)]
+
+    def correct_places():
+        """Stand the units of CORRECTED_PLACES where the table says, once every rule has placed its units."""
+        for (world, cid, qid), (pos, why) in sorted(CORRECTED_PLACES.items()):
+            hits = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) == (world, cid, qid)]
+            if len(hits) != 1:
+                sys.exit('CORRECTED_PLACES: creature %d of quest %d in world %d matches %d placed units, not 1'
+                         % (cid, qid, world, len(hits)))
+            e = hits[0]
+            e['position'] = [round(v, 4) for v in pos]
+            e['basis'] = '%s; corrected by hand: %s' % (e['basis'], why)
+
+    correct_places()
 
     # A creature that is its quest's giver and receiver is listed unplaced as a receiver (no receiver
     # location) before the giver rule places it at the objective marker: it stands, so it is not unplaced.

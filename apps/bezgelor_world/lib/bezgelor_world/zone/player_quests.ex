@@ -402,10 +402,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def set_ignored(info, quest_id, ignored),
     do: run(info, :ignore, quest_id, QuestLog.set_ignored(log(info), quest_id, ignored))
 
-  @doc "Progress objectives of QuestObjectiveType `type` with `data`."
+  @doc """
+  Progress objectives of QuestObjectiveType `type` with `data`. A public event's success (CompleteEvent 25,
+  `data` the event) also does the in-instance expedition quests' steps that event stands for
+  (`ObjectiveRules.event_success_objectives/0`).
+  """
   @spec objective(map(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {map(), outbound()}
-  def objective(info, type, data, progress \\ 1),
+  def objective(info, type, data, progress \\ 1)
+
+  def objective(info, 25 = type, data, progress) do
+    events = ObjectiveRules.event_success_objectives()
+    match? = fn _quest_id, o -> (o.type == type and o.data == data) or Map.get(events, o.id) == data end
+    run(info, :objective, type, QuestLog.objective_update_matching(log(info), match?, progress))
+  end
+
+  def objective(info, type, data, progress),
     do: run(info, :objective, type, QuestLog.objective_update(log(info), type, data, progress))
 
   @doc """
@@ -430,6 +442,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec imbuements_changed(map()) :: {map(), outbound()}
   def imbuements_changed(info) do
+    # With nothing worn that has an imbuement quest there is nothing to give or to finish, and
+    # the equipment is not read: this runs in the zone for every looted item.
+    if Enum.any?(worn_item_ids(info), &Imbuements.offered?/1), do: give_and_complete(info), else: {info, []}
+  end
+
+  defp give_and_complete(info) do
     {info, given} =
       info
       |> worn()
@@ -514,6 +532,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       id when is_integer(id) -> BezgelorWorld.Spell.PlayerProperties.equipped_items(%{id: id})
       _ -> []
     end
+  end
+
+  # The Item2 ids worn, from `BezgelorDb.WornCache`; [] without a character or on error, as `worn/1`.
+  defp worn_item_ids(info) do
+    case character_id(info) do
+      id when is_integer(id) -> Enum.map(BezgelorDb.WornCache.equipped(id), & &1.item_id)
+      _ -> []
+    end
+  rescue
+    error ->
+      Logger.debug("No equipment for character #{character_id(info)}: #{Exception.message(error)}")
+      []
+  catch
+    :exit, reason ->
+      Logger.debug("No equipment for character #{character_id(info)}: #{inspect(reason)}")
+      []
   end
 
   # A kill counts for an imbuement quest only while an item asking for it is worn.
@@ -674,7 +708,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
     case {wanted?, character_id(info)} do
       {true, id} when is_integer(id) ->
-        equipped(info, Enum.map(PlayerProperties.equipped_items(%{id: id}), & &1.item_id))
+        equipped(info, worn_item_ids(info))
 
       _ ->
         {info, []}
@@ -1579,19 +1613,55 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {Map.delete(info, :reward_source), out}
   end
 
+  # RewardProperty 1 (experience).
+  @reward_property_xp 1
+
+  # The XP bonus of the player's RewardPropertyModifier auras, those of its entitlement buffs left
+  # out (they are in `xp_bonus`).
+  defp aura_xp_bonus(info) do
+    entitlement = Map.get(info, :entitlement_buffs, [])
+
+    for %{reward_bonus: {@reward_property_xp, bonus}, spell4_id: spell} <-
+          Map.values(Map.get(info, :auras) || %{}),
+        spell not in entitlement,
+        reduce: 0.0 do
+      acc -> acc + bonus
+    end
+  end
+
   # ExpReason.Cheat: GM grants are not boosted.
   @xp_reason_cheat 1
+  # ExpReason.KillCreature: the only experience that drops OmniBits.
+  @xp_reason_kill_creature 2
 
-  @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups and the entitlement XP bonus."
+  @doc """
+  Grant experience (NexusForever `XpManager.GrantXp`), with level ups and the entitlement XP bonus, and
+  the OmniBits a creature kill drops (`BezgelorWorld.Account.OmniBits`).
+  """
   @spec grant_xp(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def grant_xp(info, amount, reason) do
+    {info, out} = grant_experience(info, amount, reason)
+
+    if out != [] and reason == @xp_reason_kill_creature do
+      earned = BezgelorWorld.Account.OmniBits.earn(Map.get(info.character, :account_id), Map.get(info, :guid))
+      {info, out ++ Enum.map(earned, &player/1)}
+    else
+      {info, out}
+    end
+  end
+
+  defp grant_experience(info, amount, reason) do
     # The XP bonus of an entitlement buff (2-Step Verification: +5%), except for GM grants
     # (reason 1, Cheat).
+    # and the XP bonus of its RewardPropertyModifier auras (the Settler's Experience Stations).
     amount =
       if reason == @xp_reason_cheat,
         do: amount,
         else:
-          BezgelorWorld.Account.EntitlementEffects.apply_xp(amount, Map.get(info, :xp_bonus, 0.0))
+          BezgelorWorld.Account.EntitlementEffects.apply_xp(
+            amount,
+            Map.get(info, :xp_bonus, 0.0) + aura_xp_bonus(info)
+          )
 
     character = info.character
     level = Map.get(character, :level) || 1

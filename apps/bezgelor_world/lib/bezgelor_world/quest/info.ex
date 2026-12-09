@@ -82,9 +82,55 @@ defmodule BezgelorWorld.Quest.Info do
   # QuestObjectiveType values whose progress is "dynamic" (per mille).
   @dynamic_types [2, 8, 15, 16, 46]
 
-  @doc "Quest info for a Quest2 id."
+  @doc """
+  Quest info for a Quest2 id: the one built at boot (`warm/0`), else built from the tables.
+  """
   @spec get(non_neg_integer()) :: {:ok, t()} | :error
   def get(quest_id) do
+    case kept() do
+      %{^quest_id => info} -> {:ok, info}
+      _ -> build(quest_id)
+    end
+  end
+
+  @doc """
+  Build every quest's info once and keep them. The infos are made of static data, and reading
+  one from `:persistent_term` copies nothing (an ETS table would copy the Quest2 row on every
+  read and gain nothing). They are put all together, at boot; no call puts one at a time.
+  """
+  @spec warm() :: :ok
+  def warm do
+    if :persistent_term.get({__MODULE__, :all}, nil) == nil and event_direction_places?() do
+      infos =
+        for row <- Store.list(:quests),
+            id = Map.get(row, :id) || Map.get(row, :ID),
+            {:ok, info} <- [build(id)],
+            into: %{},
+            do: {id, info}
+
+      # Static data not loaded yet: don't keep.
+      if infos != %{}, do: :persistent_term.put({__MODULE__, :all}, infos)
+    end
+
+    :ok
+  end
+
+  @doc "Drop the kept infos (after reloading static data)."
+  def reset do
+    :persistent_term.erase({__MODULE__, :all})
+    :ok
+  end
+
+  # The kept infos were built with the event direction places on; with the switch off every
+  # info is built afresh.
+  defp kept do
+    if event_direction_places?(), do: :persistent_term.get({__MODULE__, :all}, %{}), else: %{}
+  end
+
+  defp event_direction_places?,
+    do: Application.get_env(:bezgelor_world, :event_direction_places, true) == true
+
+  defp build(quest_id) do
     with {:ok, entry} <- Store.get_quest(quest_id) do
       objectives =
         for key <- @objective_keys,
@@ -146,6 +192,9 @@ defmodule BezgelorWorld.Quest.Info do
     o = Map.put(o, :direction, direction)
 
     cond do
+      direction != [] and missing_event_place?(o, row) ->
+        Map.put(o, :locations, [hd(direction) | o.locations])
+
       o.locations != [] or direction == [] ->
         o
 
@@ -211,6 +260,43 @@ defmodule BezgelorWorld.Quest.Info do
   end
 
   defp put_designed_area(o), do: o
+
+  # A CompleteEvent (25) objective whose event is missing from PublicEvent.tbl is stood in for by its place
+  # (`ObjectiveRules.event_stand_in?/1`). When its QuestDirection's first entry lies in a sub-zone of the
+  # marker's world (a WorldZone, not 0 = anywhere), that entry is where the event would run, and it is a
+  # place of the objective as well as the marker: the marker is often the door of the building the event is
+  # in. "Defeat Exo-Lab security measures" (Last One In, Shut the Door 4853, QuestObjective 6751, event 97):
+  # marker WorldLocation2 37190 at the Exo-Lab's entrance, QuestDirection 86's first entry 123 is WorldZone
+  # 19 at WorldLocation2 13337, beside the console the step before is done on, 175 m away (reports 284,
+  # 1097, 1632, 1699, 1787, 1789). Of the data's CompleteEvent rows this adds a place to 6751, 9988 (Element
+  # of Surprise 6471: the Dustrunner's main hold, under the crash-site marker) and 14337 (0.1 m from its
+  # marker). An event that is in the table, on whatever map, keeps its marker only. The stand-in is designed
+  # (docs/design/designed-values.md, Quests); `config :bezgelor_world, event_direction_places: false` turns
+  # the added place off.
+  @complete_event 25
+
+  defp missing_event_place?(
+         %{type: @complete_event, data: event, locations: [marker | _] = locations},
+         row
+       )
+       when is_integer(event) and event > 0 do
+    with true <- Application.get_env(:bezgelor_world, :event_direction_places, true),
+         :error <- Store.get_public_event(event),
+         {:ok, direction} <- Store.get(:quest_directions, Map.get(row, :questDirectionId, 0)),
+         {:ok, entry} <-
+           Store.get(:quest_direction_entries, Map.get(direction, :questDirectionEntryId00, 0)),
+         zone when is_integer(zone) and zone > 0 <- Map.get(entry, :worldZoneId, 0),
+         place when place not in [0, nil] <- Map.get(entry, :worldLocation2Id, 0),
+         false <- place in locations,
+         {:ok, %{worldId: world}} <- Store.get_world_location(place),
+         {:ok, %{worldId: ^world}} <- Store.get_world_location(marker) do
+      true
+    else
+      _ -> false
+    end
+  end
+
+  defp missing_event_place?(_o, _row), do: false
 
   defp place_by_direction?(%{type: @enter_area}), do: true
   defp place_by_direction?(%{type: @activate_entity, data: 0, target_group: 0}), do: true

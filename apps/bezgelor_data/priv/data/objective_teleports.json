@@ -167,6 +167,16 @@
    "derived": "WorldLocation2 9306, the map marker of 5616's 'Use Access Code 5440 to enter the Poxbrew Enclave through the Wishing Well' (zone 1230), 4 m from the ladder (Creature2 24936). Its activate spell (Spell4 31722) is Activate only. No quest gate, so nobody is kept inside."
   },
   {
+   "creature": 33186,
+   "quest": null,
+   "label": "The Poxbrew Enclave, the way out of the cave: 'Black Hoods Sewer Exit' at the cave's far end (WorldZone 666, beside WorldLocation2 33019)",
+   "to": {
+    "world_location": 9306
+   },
+   "provenance": "derived",
+   "derived": "the Enclave's own way out: the unit's activate text (293748) is 'Exiting the Poxbrew Enclave', the same as the Enclave's exit unit 34097, and its activate spell is the same Activate-only Spell4 31722, so nothing moved the player and players were stuck in the cave (production reports 1495, 1508). No client table names where the sewer comes out; the standing rule for a way out with no recorded destination is to return the player where they left from, which for the Enclave is the Wishing Well they came in by (WorldLocation2 9306, the destination of 34097). No quest gate."
+  },
+  {
    "creature": 28137,
    "quest": null,
    "label": "The Ground Beneath Your Feet (6331): the mound 'Malignant Burrow' (Malignant Burrow Entrance) in the Noxious Glade",
@@ -513,6 +523,26 @@
    "provenance": "guess",
    "basis": "chosen by the project: no table names where the console lands. The Crimson Isle arrival of the New Player Experience (instances/new-player-experience.json, destinations), where every new Draken or Chua starts, by the console to Levian Bay (Creature2 70173). The other candidate is the Ship Controls the trip out left from (Creature2 39962, WorldLocation2 18014 on the dock), 1 km east of it.",
    "derived": "the console's activate spell (Spell4 44419) is a yes/no with an Activate effect only, so nothing in the client data moves the player; the client offers it to Dominion characters (prerequisiteIdAnimState 18). Player reports 283, 1212: no way back to Crimson Isle. No quest gate."
+  },
+  {
+   "creature": 62464,
+   "quest": null,
+   "label": "Spaceport Alpha, the way into the New Imperial Museum of Illium: 'To the New Imperial Museum of Illium' (the relic quests 9092, 9129, 9138, 9139, 9141, 9143, 9144, 9146 are handed in there)",
+   "to": {
+    "world_location": 46311
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 46311 (world 22, zone 4380 The New Imperial Museum of Illium), 4 m from the zone's exit marker 46315 (WorldZone 4380 worldLocation2IdExit). The client's markers of this trip come in two pairs: at the spaceport the unit's own spot 46316 (where Creature2 62464 is captured, tilted as the capture is: yaw -1.56, pitch 0.43) and a level marker 6 m from it (46314); in the museum the exit marker 46315 (tilted the same way) and a level marker 4 m from it (46311). The level marker beside the far unit's spot is where a player arrives. The unit's activate spell (Spell4 72251 'To Artemis Zin's Museum - Illium - Yes/No CSI') has an Activate effect only, so nothing in the client data moves the player (player reports 1671, 1721: 'Popup for confirmation shows, but upon accepting, nothing happens'; 713, 1068, 1173). The directions of every relic quest (QuestDirection 2158-2166) send a player outside the museum to 46316, this unit."
+  },
+  {
+   "creature": 62465,
+   "quest": null,
+   "label": "The New Imperial Museum of Illium, the way out: 'To Spaceport Alpha (From Museum)' (a designed spawn on the museum's exit marker 46315, designed_scenery.json)",
+   "to": {
+    "world_location": 46314
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 46314 (world 22, zone 2193 Spaceport Alpha), the level marker 6 m from the spot of the way in (46316, Creature2 62464): the pair of 46311, where the way in lands. The unit's activate spell (Spell4 72252 'To Spaceport Alpha - Illium - Yes/No CSI') has an Activate effect only. The unit has no captured spawn; where it stands is a designed value (switch museum_spawns)."
   },
   {
    "objective": 8051,

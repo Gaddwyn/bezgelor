@@ -885,7 +885,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # to cure prisoners", The New Plague 5618; `ObjectiveRules.follow_up_stand_in?/1`,
   # our design, not retail evidence; bez-83i0), once its sequential wait is over,
   # and the hidden step of Capture the Mercenary 5607 after the fight
-  # (`ObjectiveRules.hidden_follow_up?/1`, also our design).
+  # (`ObjectiveRules.hidden_follow_up?/1`, also our design), and the hidden tallies
+  # of Sylvan Test of Heart 7025 (`ObjectiveRules.delivery_tally?/1`, ours too).
   defp complete_paired_events(quest, info, events) do
     info.objectives
     |> Enum.with_index()
@@ -894,7 +895,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
         i > 0 and complete?(Enum.at(info.objectives, i - 1), Enum.at(quest.objectives, i - 1))
 
       follows? =
-        ObjectiveRules.paired_event?(o) or
+        ObjectiveRules.paired_event?(o) or ObjectiveRules.delivery_tally?(o) or
           ((ObjectiveRules.follow_up_stand_in?(o) or ObjectiveRules.hidden_follow_up?(o)) and
              can_update?(quest, info, o, i))
 
