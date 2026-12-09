@@ -311,6 +311,8 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       # 8562: challenge 287 not on cooldown.
       assert Prerequisite.met?(8562, %{challenges_on_cooldown: MapSet.new()})
       refute Prerequisite.met?(8562, %{challenges_on_cooldown: MapSet.new([287])})
+    end
+
     test "type 177 (TrueLevel) is the unit's own level (27883: >= 30, the creature telegraphs' CC gate)" do
       assert Prerequisite.met?(27_883, %{level: 30})
       refute Prerequisite.met?(27_883, %{level: 29})

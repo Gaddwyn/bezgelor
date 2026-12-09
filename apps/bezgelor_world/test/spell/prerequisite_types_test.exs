@@ -307,9 +307,6 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
     end
   end
 
-  test "the types that stay unhandled say so instead of passing: 27, 160, 293" do
-    for type <- [27, 160, 293], do: refute(type in Prerequisite.handled_types())
-    for type <- [14, 22, 23, 26, 33, 34, 35, 36, 37, 40, 68, 69, 74, 102], do: assert(type in Prerequisite.handled_types())
   describe "143 Difficulty" do
     # Gromka's Firebolt 76199 and her totems' Flamethrower 76209 gate their damage rows on the target:
     # 14409 (normal) and 14893 (veteran).
@@ -328,6 +325,6 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
 
   test "the types that stay unhandled say so instead of passing: 27, 160, 293" do
     for type <- [27, 160, 293], do: refute(type in Prerequisite.handled_types())
-    for type <- [14, 22, 23, 26, 33, 34, 35, 36, 37, 40, 68, 102], do: assert(type in Prerequisite.handled_types())
+    for type <- [14, 22, 23, 26, 33, 34, 35, 36, 37, 40, 68, 69, 74, 102], do: assert(type in Prerequisite.handled_types())
   end
 end
