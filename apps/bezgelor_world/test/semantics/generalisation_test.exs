@@ -153,9 +153,14 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
               do: {t, {row.id, {:error, Exception.message(e)}}}
       end
     end)
-    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.group_by(&type_id(elem(&1, 0)), &elem(&1, 1))
     |> Map.new(fn {type, results} -> {Integer.to_string(type), summarise(results)} end)
   end
+
+  # `Prerequisite.trace/2` names a condition checked only for some prerequisites by an atom (IsCreature, 38,
+  # for `@checked_is_creature`); its row counts under the type's number.
+  defp type_id(:is_creature), do: 38
+  defp type_id(type), do: type
 
   # -- spell effects --------------------------------------------------------------
 
