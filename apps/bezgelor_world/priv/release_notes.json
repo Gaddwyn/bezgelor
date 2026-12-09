@@ -32,6 +32,10 @@
       }
     ],
     "fixed": [
+      {
+        "text": "Windows: the launcher sets back the file times in the client's Patch folder that a copy through a zip changes, so the game starts instead of the old NCSOFT patcher and its \"failed to connect to the patch server\" error.",
+        "credit": "Community contribution"
+      },
       "Logging out after a teleport and a walk back now saves the place where you are standing.",
       "Closing the game in the middle of a fall no longer saves that spot in mid-air: you come back where your place was last saved on the ground.",
       "Creatures that are snared, for example by a Spellslinger's Chill, now chase you more slowly.",
