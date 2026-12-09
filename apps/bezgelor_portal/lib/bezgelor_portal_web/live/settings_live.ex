@@ -196,7 +196,8 @@ defmodule BezgelorPortalWeb.SettingsLive do
             </.button>
           </div>
           <p class="text-sm text-base-content/60">
-            A verification link will be sent to your new email address.
+            A confirmation link will be sent to your new email address. The page it opens asks for your
+            current password; the address does not change until you enter it.
           </p>
         </.form>
       </div>
