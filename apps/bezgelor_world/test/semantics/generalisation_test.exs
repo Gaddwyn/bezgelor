@@ -188,13 +188,17 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   end
 
   # The caster (target flag 0x01), the primary target (0x02) and a unit in a
-  # telegraph (0x04): hostile creatures, then friendly players.
+  # telegraph (0x04): a player casting at hostile creatures, then at friendly players; then a
+  # creature casting at players, for the rows a creature's own spell runs on itself (DespawnUnit
+  # on the caster: a mine that went off, "Despawn Self").
   defp scenarios do
-    caster = spell_unit(@caster_guid, :player, 166)
+    player = spell_unit(@caster_guid, :player, 166)
+    creature = spell_unit(@caster_guid, :creature, @hostile_faction)
 
-    for {primary, other} <- [
-          {spell_unit(2, :creature, @hostile_faction), spell_unit(3, :creature, @hostile_faction)},
-          {spell_unit(4, :player, 166, %{health: 10_000}), spell_unit(5, :player, 166, %{health: 10_000})}
+    for {caster, primary, other} <- [
+          {player, spell_unit(2, :creature, @hostile_faction), spell_unit(3, :creature, @hostile_faction)},
+          {player, spell_unit(4, :player, 166, %{health: 10_000}), spell_unit(5, :player, 166, %{health: 10_000})},
+          {creature, spell_unit(6, :player, 166, %{health: 10_000}), spell_unit(7, :player, 166, %{health: 10_000})}
         ] do
       {caster, [%{flags: 0x01, unit: caster, effects: []}, %{flags: 0x02, unit: primary, effects: []}, %{flags: 0x04, unit: other, effects: []}]}
     end
@@ -206,8 +210,6 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
         {:ok, s} -> s
         :error -> %{id: Map.get(effect, :spellId, 0), duration: 0}
       end
-
-    scenarios = as_named_creature(scenarios, effect)
 
     routes =
       for {caster, targets} <- scenarios do
@@ -225,38 +227,6 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
 
     Enum.find(routes, & &1) ||
       if EffectCoverage.outcome(effect) != :unhandled and gated?(effect), do: :gated
-  end
-
-  # A target prerequisite our synthetic units can be made to meet: IsCreature (38, Equal)
-  # makes the synthetic creatures that creature, WorldDifficulty (143, Equal) puts every
-  # target in a world of that difficulty (the server runs every world at 0).
-  defp as_named_creature(scenarios, effect) do
-    with id when id != 0 <- Map.get(effect, :prerequisiteIdTargetApply, 0),
-         {:ok, row} <- Store.get_prerequisite(id) do
-      equal = fn type ->
-        Enum.find_value(0..2, fn i ->
-          if Map.get(row, :"prerequisiteTypeId#{i}") == type and Map.get(row, :"prerequisiteComparisonId#{i}") == 1,
-            do: Map.get(row, :"value#{i}")
-        end)
-      end
-
-      creature_id = equal.(38)
-      difficulty = equal.(143)
-
-      for {caster, targets} <- scenarios do
-        {caster,
-         Enum.map(targets, fn %{unit: unit} = t ->
-           unit = if difficulty, do: Map.put(unit, :world_difficulty, difficulty), else: unit
-
-           unit =
-             if creature_id && unit.type == :creature, do: Map.put(unit, :creature_id, creature_id), else: unit
-
-           %{t | unit: unit}
-         end)}
-      end
-    else
-      _ -> scenarios
-    end
   end
 
   # A caster, target or proxy prerequisite our synthetic units don't meet:

@@ -84,12 +84,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       complete (67), the active path's level (91), mission `objectId`'s GetMissionState
       (155). Only the current episode's missions are known to the client. Reads
       `:path_level` and `:path_missions` (`Zone.PlayerPaths.unit_view/1`).
-    * 10, 13, 16, 51, 107, 125, 143, 196, 215 - read in the client with the help of a
+    * 10, 13, 16, 51, 107, 125, 196, 215 - read in the client with the help of a
       community table of its prerequisite processors: the local player's display gender
       (10), an item equipped (13), the distance to a WorldLocation2 of the unit's world
       (16), how many of an item the player holds (51), the non-player unit's bit in a path
       mission's objective flags (107, the path twin of 94), a challenge on cooldown (125),
-      the world's difficulty (143), the unit's UnitRace (196) and its shield percentage
+      the unit's UnitRace (196) and its shield percentage
       (215). See the clauses for the client addresses.
     * 59 SpellStack - the unit's stack count of the aura Spell4 `objectId`,
       compared with `value`. NexusForever names it Spell59 ("Spell
@@ -152,10 +152,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       server does not have. All 793 conditions are NotEqual (the player must not hold the
       item already). The server reads the bank from the saved inventory, or a unit's
       `:bank_items`.
-    * 38 IsCreature ("Incorrect creature") - the unit is Creature2 `value` (Equal) or is
-      not (NotEqual); any other comparison is false. The client's function (0x14049ecc0,
-      slot 0x350) reads the id of the unit's creature record, 0 for a player. Reads
-      `:creature_id`.
     * 22, 23, 33, 34, 35, 36 QuestObjective0 to QuestObjective5 ("Quest objective
       requirements not met") - the progress of objective 0 to 5 of the quest `objectId`,
       compared with `value` by any comparison. The client's function (0x14049f4d0, slot
@@ -257,9 +253,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   require Logger
 
   @type_level 1
+  @type_true_level 177
   @type_item_on_character 14
   @type_inventory 246
-  @type_is_creature 38
   @type_quest_objective_progress [22, 23, 33, 34, 35, 36]
   @type_in_sub_zone 26
   @type_random_percent 37
@@ -285,6 +281,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_in_combat 28
   @type_unknown50 50
   @type_unknown64 64
+  @type_script_counter 76
   @type_stealth 116
   @type_public_event 117
   @type_public_event_objective 118
@@ -293,9 +290,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_vital 73
   @type_vital_percent 71
   @type_dead_state 12
+  @type_moving 87
   @type_spell_base_id 214
   @type_action_set_spell_base 221
   @type_creature_difficulty 179
+  @type_difficulty 143
   @type_item_family 133
   @type_item_category 134
   @type_item_level 137
@@ -339,14 +338,28 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_quantity 51
   @type_path_checklist_unit 107
   @type_challenge_on_cooldown 125
-  @type_world_difficulty 143
   @type_unit_race 196
   @type_shield_percent 215
+
+  # IsCreature (38, "Incorrect creature"): the unit's Creature2 id is (Equal) or is not (NotEqual) `value`.
+  # In the data `objectId` is 0 in 1,155 of the type's 1,182 conditions and `value` is a Creature2 id in 1,154;
+  # the client's own function (vtable 0x350 -> 0x14049ecc0) reads the id at the start of the unit's creature
+  # record (unit +0x18; a player has none and reads 0), Equal or NotEqual, any other comparison false. The type stays out of
+  # `@handled_types`: its 919 prerequisites (976 through OtherPrerequisite) are named by 982 damage, proxy and
+  # aura rows, 100 AoE target rows and others, and checking them all would change those rows in both directions
+  # (the guarded target rows land on everyone now, the rest never). It is checked only for the prerequisites
+  # listed here, each with its reason:
+  #   * 36882 (68096 or 71209, Super-Invulnotron): the target of Electrical Field 78985's Proxy row, Pillar
+  #     Explosion 76981, which despawns the Energized Generator. Unchecked, any unit in the 8 m field set it off
+  #     and the generator vanished without dying (bot run D3, vm1 r32c 2026-12-07).
+  @type_is_creature 38
+  @checked_is_creature [36_882]
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
   @handled_types Enum.sort([
                    @type_level,
+                   @type_true_level,
                    @type_race,
                    @type_class,
                    @type_quest_state,
@@ -375,6 +388,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_item_level,
                    @type_health,
                    @type_creature_difficulty,
+                   @type_difficulty,
                    @type_spell_base_id,
                    @type_action_set_spell_base,
                    @type_faction,
@@ -384,7 +398,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_positional,
                    @type_item_on_character,
                    @type_inventory,
-                   @type_is_creature,
                    @type_in_sub_zone,
                    @type_random_percent,
                    @type_quest_objective,
@@ -420,7 +433,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_item_quantity,
                    @type_path_checklist_unit,
                    @type_challenge_on_cooldown,
-                   @type_world_difficulty,
                    @type_unit_race,
                    @type_shield_percent
                  ] ++ @type_quest_objective_progress)
@@ -460,7 +472,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     |> Map.put(:prerequisite_other, guid)
     |> Map.put(
       :prerequisite_other_unit,
-      Map.take(other, [:position, :rotation, :residence_id, :type, :entity_type, :quest_checklist_idx])
+      Map.take(other, [:position, :rotation, :residence_id, :type, :entity_type, :quest_checklist_idx, :difficulty])
     )
     |> then(&met?(id, &1))
   end
@@ -484,6 +496,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
           case Map.get(entry, :"prerequisiteTypeId#{i}", 0) do
             0 -> true
             @type_other_prerequisite -> handled?(Map.get(entry, :"objectId#{i}", 0), depth + 1)
+            @type_is_creature -> id in @checked_is_creature
             type -> type in @handled_types
           end
         end)
@@ -503,7 +516,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
               type = Map.get(entry, :"prerequisiteTypeId#{i}", 0),
               type != 0,
               do:
-                {type, Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
+                {checked_type(id, type), Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
                  Map.get(entry, :"objectId#{i}", 0), Map.get(entry, :"value#{i}", 0)}
 
         # The client reads only bit 0 of flags (FUN_1404a1ca0): clear AND, set OR.
@@ -535,7 +548,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
               type = Map.get(entry, :"prerequisiteTypeId#{i}", 0),
               type != 0,
               do:
-                {type, Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
+                {checked_type(id, type), Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
                  Map.get(entry, :"objectId#{i}", 0), Map.get(entry, :"value#{i}", 0)}
 
         {:ok, Map.get(entry, :flags, 0), Enum.map(conditions, &{&1, condition_met?(&1, unit)})}
@@ -575,7 +588,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :equipped_items,
         :item_counts,
         :challenges_on_cooldown,
-        :world_difficulty,
         :shield,
         :max_shield,
         :reputation,
@@ -605,6 +617,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :public_event_objectives,
         :public_event_teams,
         :creature_difficulty,
+        :difficulty,
         :creature_id,
         :faction,
         :health,
@@ -617,7 +630,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :cc_states,
         :dueling?,
         :zone_residence,
-        :hunt_units
+        :hunt_units,
+        :script_counters
       ]
     }
   end
@@ -934,6 +948,28 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       else: comparison == @not_equal
   end
 
+  # Difficulty (named only in NexusForever): the difficulty of the content the unit is in equals `value`, 0 normal
+  # and 1 veteran. All 113 conditions use Equal; 30 name 1, 6 name 0 (one more with an objectId). The rows it
+  # gates come in pairs that differ by tier: the Protogames Academy bosses' Moment of Opportunity is Vulnerability
+  # for 10 s under value 0 and for 5 s under value 1 (Spell4 76107, effects 197092 and 213406), and the dungeon
+  # guide gives 10 s on normal. Known for a unit of an encounter (`Script.Encounter` sets it on its boss). A unit
+  # without one that an encounter's unit casts at (a player hit by the boss) is checked at the caster's difficulty
+  # (`met?/3`'s other unit): with the type handled, a row's target prerequisite is checked
+  # (`Spell.Caster.target_apply?/3`), and a player, who has no difficulty of their own, met neither of a pair
+  # (Stormtalon's 39681: damage rows 88261 for 0, 186546 for 1), so neither landed. With no difficulty on either
+  # unit the condition stays unhandled. Designed (docs/design/designed-values.md, "Difficulty prerequisite").
+  # The client (case 143, manager vtable +0x3a0 = 0x14049ef70) compares a field of its game global (+0x6424)
+  # with `value`: one difficulty for the whole world the unit is in.
+  defp condition_met?({@type_difficulty, @equal, _object_id, value}, unit) do
+    other = Map.get(unit, :prerequisite_other_unit) || %{}
+
+    case {Map.get(unit, :difficulty), Map.get(other, :difficulty)} do
+      {d, _} when is_integer(d) -> d == value
+      {_, d} when is_integer(d) -> d == value
+      _ -> :unhandled
+    end
+  end
+
   defp condition_met?({@type_creature_difficulty, comparison, difficulty, _value}, unit) do
     case Map.get(unit, :creature_difficulty) do
       nil -> false
@@ -984,13 +1020,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
-  # IsCreature (38, 1182 conditions; "Incorrect creature"): the unit is Creature2 `value`.
-  # The client's function (0x14049ecc0, manager vtable slot 0x350) reads the id at the
-  # start of the unit's creature record (unit +0x18; none, as for a player, reads 0)
-  # and answers Equal or NotEqual; any other comparison is false. `objectId` is unread.
-  # 1154 of the 1182 values are Creature2 ids.
-  defp condition_met?({@type_is_creature, comparison, _object_id, creature_id}, unit),
-    do: yes_no(comparison, (Map.get(unit, :creature_id) || 0) == creature_id)
   # Faction (4, 299 conditions): the unit's current faction is `value` (Equal) or is not
   # (NotEqual); any other comparison is false. The client (0x14049c620, manager vtable
   # +0x58) asks the faction object at unit +0x118; BaseFaction (250, +0x60) asks the one at
@@ -1263,12 +1292,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
-  # WorldDifficulty (143): the world's difficulty (global +0x6424) is `value`, Equal or
-  # NotEqual (client 0x14049ef70). The server runs every world at 0 (no veteran mode):
-  # `:world_difficulty`, 0 when absent.
-  defp condition_met?({@type_world_difficulty, comparison, _object_id, value}, unit),
-    do: yes_no(comparison, (Map.get(unit, :world_difficulty) || 0) == value)
-
   # UnitIsRace (196): the unit's UnitRace (its row at +0xd0, 0 without one) is `value`,
   # Equal or NotEqual (client 0x14049c520). The values (35, 61, 97, 121, 169, 241-243) are
   # UnitRace ids, a creature's Creature2 unitRaceId (`:unit_race`); which UnitRace a
@@ -1353,6 +1376,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
        when is_integer(level),
        do: compare_value(comparison, level, value)
 
+  # TrueLevel (177, "True level requirement not met"): the unit's own level, which a level scaling
+  # would not change (`:true_level` when the unit carries one; Bezgelor scales no level, so it is
+  # `:level`). Prerequisite 27883 (TrueLevel >= 30) is the CasterApply of the knock-downs and
+  # roots of 59 creature telegraphs (Warpig Barbed Charge, Girrok Hurl Boulder): a creature below
+  # level 30 hits without them. Quests 10642/10643 ask for TrueLevel 50.
+  defp condition_met?({@type_true_level, comparison, _object_id, value}, %{level: level} = unit)
+       when is_integer(level),
+       do: compare_value(comparison, Map.get(unit, :true_level) || level, value)
+
   defp condition_met?({@type_race, comparison, _object_id, value}, %{race: race})
        when comparison in [@equal, @not_equal] and is_integer(race),
        do: compare_value(comparison, race, value)
@@ -1431,10 +1463,45 @@ defmodule BezgelorWorld.Spell.Prerequisite do
        when comparison in [@equal, @not_equal] and is_integer(current),
        do: compare_value(comparison, current, world_id)
 
+  # Unknown76 (NexusForever names it only; the client always fails it, so the server decides):
+  # read here as a counter an encounter script keeps on the unit, `objectId` naming it and
+  # `value` compared with it. Hypothesis from retail combat logs: Blade-Wind's Shock (40599)
+  # picks its damage tier with 13638 = 1..4, and its damage steps down as the Thundercall
+  # Channelers die, so 13638 counts the Channelers alive (StormtalonsLair.BladeWind sets it).
+  # A unit no script gave that counter falls through to `:unhandled`, as before; the type is
+  # not in `@handled_types`, so the target prerequisites that use it stay unchecked.
+  defp condition_met?({@type_script_counter, comparison, counter, value}, unit) do
+    case Map.get(unit, :script_counters, %{}) do
+      %{^counter => n} ->
+        compare_value(comparison, n, value)
+
+      _ ->
+        Logger.debug("Unhandled prerequisite type 76 (no script counter #{counter})")
+        :unhandled
+    end
+  end
+
+  # IsCreature (38) in a prerequisite of `@checked_is_creature`: the unit's Creature2 id against `value`. A player
+  # has none: Equal fails, NotEqual holds.
+  defp condition_met?({:is_creature, comparison, _object_id, creature_id}, unit)
+       when comparison in [@equal, @not_equal],
+       do: compare_value(comparison, Map.get(unit, :creature_id), creature_id)
+
+  # Type 87, "is moving" (Equal) or not (NotEqual): Hoverboard Sprint Visual lasts on it (9185).
+  # Answered only for a unit whose zone says (`moving?`, a hoverboard rider, `Zone.BoardTrail`); not in
+  # `@handled_types`, and unhandled for everyone else as before.
+  defp condition_met?({@type_moving, comparison, _object_id, _value}, %{moving?: moving?})
+       when comparison in [@equal, @not_equal] and is_boolean(moving?),
+       do: moving? == (comparison == @equal)
+
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")
     :unhandled
   end
+
+  # A condition's type as the clauses read it: IsCreature (38) only in the prerequisites that check it.
+  defp checked_type(id, @type_is_creature) when id in @checked_is_creature, do: :is_creature
+  defp checked_type(_id, type), do: type
 
   # A WorldZone and the zones it is inside (parentZoneId), the zone itself first.
   defp zone_and_parents(0, _depth), do: []

@@ -165,13 +165,6 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       assert Prerequisite.met?(21, %{health: 0})
     end
 
-    test "type 38 (IsCreature) is the unit's Creature2 id (client 0x14049ecc0)" do
-      # 281: Equal 5768.
-      assert Prerequisite.met?(281, %{creature_id: 5768})
-      refute Prerequisite.met?(281, %{creature_id: 5769})
-      refute Prerequisite.met?(281, %{type: :player})
-    end
-
     test "type 246 (Inventory) is an item held, the bank included (client 0x14049d240)" do
       # 33391: NotEqual 40689.
       assert Prerequisite.met?(33_391, %{items: [1, 2]})
@@ -276,7 +269,7 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       assert Prerequisite.met?(2670, %{path_missions: %{33 => mission.(0, false, 1)}})
     end
 
-    test "types 10, 13, 51, 143, 196 and 215 (community table of the client's processors, read in the client)" do
+    test "types 10, 13, 51, 196 and 215 (community table of the client's processors, read in the client)" do
       # 1917: display gender 1; 20: gender 0.
       assert Prerequisite.met?(1917, %{type: :player, sex: 1})
       refute Prerequisite.met?(1917, %{type: :player, sex: 0})
@@ -286,9 +279,6 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       # 3040: two of item 6747.
       assert Prerequisite.met?(3040, %{item_counts: %{6747 => 2}})
       refute Prerequisite.met?(3040, %{item_counts: %{6747 => 1}})
-      # 14893: world difficulty 1 (veteran); the server runs every world at 0.
-      refute Prerequisite.met?(14_893, %{})
-      assert Prerequisite.met?(14_893, %{world_difficulty: 1})
       # 10374: UnitRace 121; a creature without one reads 0.
       assert Prerequisite.met?(10_374, %{type: :creature, unit_race: 121})
       refute Prerequisite.met?(10_374, %{type: :creature})
@@ -321,6 +311,14 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       # 8562: challenge 287 not on cooldown.
       assert Prerequisite.met?(8562, %{challenges_on_cooldown: MapSet.new()})
       refute Prerequisite.met?(8562, %{challenges_on_cooldown: MapSet.new([287])})
+    test "type 177 (TrueLevel) is the unit's own level (27883: >= 30, the creature telegraphs' CC gate)" do
+      assert Prerequisite.met?(27_883, %{level: 30})
+      refute Prerequisite.met?(27_883, %{level: 29})
+      # A unit that carries its true level apart is judged by it.
+      refute Prerequisite.met?(27_883, %{level: 30, true_level: 12})
+      # 26696 (quests 10642 and 10643): TrueLevel == 50.
+      assert Prerequisite.met?(26_696, %{level: 50})
+      refute Prerequisite.met?(26_696, %{level: 49})
     end
 
     test "QuestState 0 is a quest not taken, or botched, mentioned, abandoned or ignored (13264: 4834 Equal 0)" do

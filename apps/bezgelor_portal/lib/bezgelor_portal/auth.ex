@@ -28,6 +28,9 @@ defmodule BezgelorPortal.Auth do
   alias BezgelorCrypto.Password
 
   @session_key :current_account_id
+  # The account's session epoch at sign-in (session_epoch/1): a password reset changes the
+  # account's, and every session and sign-in token holding the earlier one stops working.
+  @epoch_key :session_epoch
 
   @doc """
   Authenticate a user by email and password.
@@ -105,9 +108,11 @@ defmodule BezgelorPortal.Auth do
   Updated connection with session set.
   """
   @spec login(Plug.Conn.t(), Account.t()) :: Plug.Conn.t()
-  def login(conn, %Account{id: account_id}) do
+  def login(conn, %Account{id: account_id} = account) do
     conn
     |> Plug.Conn.put_session(@session_key, account_id)
+    |> Plug.Conn.put_session(@epoch_key, session_epoch(account))
+    |> Plug.Conn.put_session(:live_socket_id, live_socket_id(account_id))
     |> Plug.Conn.configure_session(renew: true)
   end
 
@@ -129,16 +134,61 @@ defmodule BezgelorPortal.Auth do
   end
 
   @doc """
-  The account a session may act as: nil when there is no such account or it is closed, so
-  a session made before the account was closed stops working at its next page.
+  The account a session may act as: nil when there is no such account, it is closed, or its
+  password has been reset since the session was made (`epoch` is the session's
+  `session_epoch/1`), so such a session stops working at its next page.
   """
-  @spec open_account(integer()) :: Account.t() | nil
-  def open_account(account_id) do
+  @spec open_account(integer(), integer() | nil) :: Account.t() | nil
+  def open_account(account_id, epoch) do
     case Accounts.get_by_id(account_id) do
-      %Account{deleted_at: nil} = account -> account
+      %Account{deleted_at: nil} = account -> if session_epoch(account) == epoch, do: account
       _ -> nil
     end
   end
+
+  @doc "The last password reset as a number, nil for an account that never had one."
+  @spec session_epoch(Account.t()) :: integer() | nil
+  def session_epoch(%Account{web_sessions_revoked_at: nil}), do: nil
+  def session_epoch(%Account{web_sessions_revoked_at: at}), do: DateTime.to_unix(at, :microsecond)
+
+  @doc "The topic of an account's LiveView connections."
+  @spec live_socket_id(integer()) :: String.t()
+  def live_socket_id(account_id), do: "account_sessions:#{account_id}"
+
+  @doc "Disconnect the account's open pages; they come back to a session that no longer works."
+  @spec end_sessions(Account.t()) :: :ok
+  def end_sessions(%Account{id: id}) do
+    BezgelorPortalWeb.Endpoint.broadcast(live_socket_id(id), "disconnect", %{})
+    :ok
+  end
+
+  # ---- Sign-in handoff tokens --------------------------------------------------
+  # Each carries the session epoch of the password check that started the sign-in, left
+  # out while there has been no reset.
+
+  @doc "Password accepted, no second factor: `{account_id, email}`, for `/auth/callback`."
+  @spec login_token(Account.t()) :: String.t()
+  def login_token(%Account{} = account),
+    do: sign("login_token", with_epoch({account.id, account.email}, session_epoch(account)))
+
+  @doc "Password accepted, the two-factor code still to come: `{account_id, time}`."
+  @spec totp_pending_token(Account.t()) :: String.t()
+  def totp_pending_token(%Account{} = account),
+    do:
+      sign(
+        "totp_pending",
+        with_epoch({account.id, System.system_time(:second)}, session_epoch(account))
+      )
+
+  @doc "The two-factor code accepted: the account id, for `/auth/callback`."
+  @spec totp_login_token(integer(), integer() | nil) :: String.t()
+  def totp_login_token(account_id, nil), do: sign("totp_verified_login", account_id)
+  def totp_login_token(account_id, epoch), do: sign("totp_verified_login", {account_id, epoch})
+
+  defp with_epoch(tuple, nil), do: tuple
+  defp with_epoch(tuple, epoch), do: Tuple.insert_at(tuple, tuple_size(tuple), epoch)
+
+  defp sign(salt, data), do: Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, salt, data)
 
   @doc """
   Get the current authenticated account from the session.
@@ -155,7 +205,7 @@ defmodule BezgelorPortal.Auth do
   @spec get_current_account(Plug.Conn.t()) :: Account.t() | nil
   def get_current_account(conn) do
     if account_id = Plug.Conn.get_session(conn, @session_key) do
-      open_account(account_id)
+      open_account(account_id, Plug.Conn.get_session(conn, @epoch_key))
     end
   end
 
@@ -186,7 +236,7 @@ defmodule BezgelorPortal.Auth do
   @spec session_account_exists?(map()) :: boolean()
   def session_account_exists?(session) do
     case session[Atom.to_string(@session_key)] do
-      id when is_integer(id) -> open_account(id) != nil
+      id when is_integer(id) -> open_account(id, session[Atom.to_string(@epoch_key)]) != nil
       _ -> false
     end
   end
@@ -204,6 +254,6 @@ defmodule BezgelorPortal.Auth do
   """
   @spec logged_in?(Plug.Conn.t()) :: boolean()
   def logged_in?(conn) do
-    get_current_account_id(conn) != nil
+    get_current_account(conn) != nil
   end
 end
