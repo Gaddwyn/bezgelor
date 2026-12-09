@@ -64,6 +64,8 @@ defmodule BezgelorWorld.Zone.Mounts do
   # "FIXME: also cast"): UnitPropertyModifier effects on MountSpeedMultiplier.
   @riding_spells [52539, 80530]
   @mount_speed_multiplier 191
+  # UnitVehicle.vehicleTypeEnum of a hoverboard.
+  @hoverboard_type 4
 
   @combat_result_hit 2
 
@@ -82,8 +84,34 @@ defmodule BezgelorWorld.Zone.Mounts do
 
   @type outbound :: [{:player | :all | :others, struct()}]
 
-  @doc "Spells cast on the pilot when its mount is summoned (NexusForever)."
-  def riding_spells, do: @riding_spells
+  @doc """
+  Spells cast on the pilot when its mount is summoned (NexusForever): the riding skill and mount
+  sprint, and the Riding Skill passives the character learned (`learned`, Spell4 ids an AddSpell
+  taught it: the Advanced and Expert Riding Licenses' 75441 and 75442) that modify the
+  MountSpeedMultiplier.
+  """
+  def riding_spells(learned \\ []),
+    do: @riding_spells ++ Enum.filter(learned, &mount_speed_spell?/1)
+
+  @doc """
+  Does `mount` have the flame trail (`Zone.BoardTrail`)? A hoverboard as the
+  client tells one (UnitVehicle type 4, 0x14047be40), with `:hoverboard_trail`
+  on. Its riding spells, and so its speed, are those of any mount.
+  """
+  def trail?(%{vehicle_id: id}) do
+    Application.get_env(:bezgelor_world, :hoverboard_trail, true) == true and
+      match?({:ok, %{vehicleTypeEnum: @hoverboard_type}}, Store.get_unit_vehicle(id))
+  end
+
+  def trail?(_mount), do: false
+
+  @doc "Is `spell4_id` a spell whose UnitPropertyModifier changes the MountSpeedMultiplier (191)?"
+  def mount_speed_spell?(spell4_id) do
+    Enum.any?(
+      Store.get_spell4_effects(spell4_id),
+      &(Map.get(&1, :effectType) == 0x0B and Map.get(&1, :dataBits00) == @mount_speed_multiplier)
+    )
+  end
 
   @doc "The MountSpeedMultiplier property the riding spells modify."
   def mount_speed_property, do: @mount_speed_multiplier
@@ -221,11 +249,12 @@ defmodule BezgelorWorld.Zone.Mounts do
   properties include while mounted (NexusForever applies them for good: its
   modifier removal is a TODO).
   """
-  @spec speed_auras(mount() | nil) :: [map()]
-  def speed_auras(nil), do: []
+  @spec speed_auras(mount() | nil, [non_neg_integer()]) :: [map()]
+  def speed_auras(mount, learned \\ [])
+  def speed_auras(nil, _learned), do: []
 
-  def speed_auras(_mount) do
-    for spell4_id <- @riding_spells,
+  def speed_auras(_mount, learned) do
+    for spell4_id <- riding_spells(learned),
         effect <- Store.get_spell4_effects(spell4_id),
         Map.get(effect, :effectType) == 0x0B,
         do: %{

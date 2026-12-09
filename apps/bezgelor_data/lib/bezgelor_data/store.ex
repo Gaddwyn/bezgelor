@@ -420,6 +420,9 @@ defmodule BezgelorData.Store do
     # Faction2 children by parent, Faction2Relationship rows by factionId0
     :factions_by_parent,
     :faction_relationships_by_faction,
+    # WorldZone ids by their parent zone, Datacube ids by their zone
+    :zones_by_parent,
+    :datacubes_by_zone,
     # Spell4Thresholds rows by spell4IdParent
     :spell4_thresholds_by_parent,
     # SpellPhase rows by spell4IdOwner
@@ -1234,42 +1237,32 @@ defmodule BezgelorData.Store do
   @spec get_quest_hub(non_neg_integer()) :: {:ok, map()} | :error
   def get_quest_hub(id), do: get(:quest_hubs, id)
 
+  # Creature2's quest columns, questIdGiven00-24 and questIdReceive00-24.
+  @quest_given_keys for i <- 0..24,
+                        do: :"questIdGiven#{String.pad_leading(Integer.to_string(i), 2, "0")}"
+  @quest_receive_keys for i <- 0..24,
+                          do: :"questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}"
+
   @doc """
   Get quest IDs that a creature can give.
   Extracts non-zero questIdGiven00-24 fields from the full creature record.
   """
   @spec get_quests_for_creature_giver(non_neg_integer()) :: [non_neg_integer()]
-  def get_quests_for_creature_giver(creature_id) do
-    case get_creature_full(creature_id) do
-      {:ok, creature} ->
-        0..24
-        |> Enum.map(fn i ->
-          key = String.to_atom("questIdGiven#{String.pad_leading(Integer.to_string(i), 2, "0")}")
-          Map.get(creature, key)
-        end)
-        |> Enum.reject(&(&1 == 0 or is_nil(&1)))
-
-      :error ->
-        []
-    end
-  end
+  def get_quests_for_creature_giver(creature_id),
+    do: creature_quests(creature_id, @quest_given_keys)
 
   @doc """
   Get quest IDs that a creature can receive turn-ins for.
   Extracts non-zero questIdReceive00-24 fields from the full creature record.
   """
   @spec get_quests_for_creature_receiver(non_neg_integer()) :: [non_neg_integer()]
-  def get_quests_for_creature_receiver(creature_id) do
+  def get_quests_for_creature_receiver(creature_id),
+    do: creature_quests(creature_id, @quest_receive_keys)
+
+  defp creature_quests(creature_id, keys) do
     case get_creature_full(creature_id) do
       {:ok, creature} ->
-        0..24
-        |> Enum.map(fn i ->
-          key =
-            String.to_atom("questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}")
-
-          Map.get(creature, key)
-        end)
-        |> Enum.reject(&(&1 == 0 or is_nil(&1)))
+        for key <- keys, (id = Map.get(creature, key)) not in [0, nil], do: id
 
       :error ->
         []
@@ -2298,6 +2291,15 @@ defmodule BezgelorData.Store do
     |> Enum.sort_by(&Map.get(&1, :orderIndex, 0))
   end
 
+  @doc "The ids of the WorldZones whose parent is `zone_id`."
+  @spec get_subzone_ids(non_neg_integer()) :: [non_neg_integer()]
+  def get_subzone_ids(zone_id), do: lookup_index(:zones_by_parent, zone_id)
+
+  @doc "The Datacube rows of a WorldZone."
+  @spec get_zone_datacubes(non_neg_integer()) :: [map()]
+  def get_zone_datacubes(zone_id),
+    do: fetch_by_ids(:datacubes, lookup_index(:datacubes_by_zone, zone_id))
+
   @doc "Faction2 entry by id."
   @spec get_faction2(non_neg_integer()) :: {:ok, map()} | :error
   def get_faction2(id), do: get(:factions2, id)
@@ -2767,22 +2769,47 @@ defmodule BezgelorData.Store do
       :ets.new(index_table_name(table), [:set, :public, :named_table, read_concurrency: true])
     end
 
+    # Values worked out from the tables (BezgelorData.Derived).
+    BezgelorData.Derived.new()
+
     # Load data
-    load_all_data()
+    load_data()
 
     {:ok, %{}}
   end
 
   @impl true
   def handle_call(:reload, _from, state) do
-    load_all_data()
+    load_data()
     {:reply, :ok, state}
   end
 
   # Private functions
 
+  # The listed names are resolved at compile time: every read of a row asks for one. The last
+  # clause of each keeps the answer for any other name.
+  for table <- @tables do
+    defp table_name(unquote(table)), do: unquote(:"bezgelor_data_#{table}")
+  end
+
   defp table_name(table), do: :"bezgelor_data_#{table}"
+
+  for table <- @index_tables do
+    defp index_table_name(unquote(table)), do: unquote(:"bezgelor_index_#{table}")
+  end
+
   defp index_table_name(table), do: :"bezgelor_index_#{table}"
+
+  # Everything worked out from the old tables is dropped with them.
+  defp load_data do
+    BezgelorData.Derived.loading()
+
+    try do
+      load_all_data()
+    after
+      BezgelorData.Derived.loaded()
+    end
+  end
 
   defp load_all_data do
     start_time = System.monotonic_time(:millisecond)
@@ -4859,6 +4886,8 @@ defmodule BezgelorData.Store do
       fn -> build_index(:spell4_effects, :effects_by_spell, :spellId) end,
       fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end,
       fn -> build_index(:factions2, :factions_by_parent, :faction2IdParent) end,
+      fn -> build_index(:zones, :zones_by_parent, :parent_zone_id) end,
+      fn -> build_index(:datacubes, :datacubes_by_zone, :worldZoneId) end,
       fn ->
         build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0)
       end,
