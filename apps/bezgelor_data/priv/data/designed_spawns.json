@@ -8042,6 +8042,31 @@
    "creature_id": 32509,
    "entity_type": 0,
    "position": [
+    -2943.994,
+    -856.355,
+    -2603.06
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1696,
+   "display_info": 24762,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 11,
+   "respawn_time_ms": 0,
+   "quest_id": 6878,
+   "role": "receiver",
+   "basis": "quest 6878 receiver location (WorldLocation2 25375): no receiver of the quest within 50 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32509,
+   "entity_type": 0,
+   "position": [
     -3126.076,
     -943.937,
     -2428.514
@@ -20267,9 +20292,9 @@
    "creature_id": 18761,
    "entity_type": 0,
    "position": [
-    5248.396,
-    -882.082,
-    -2349.491
+    5245.442,
+    -882.4587,
+    -2349.449
    ],
    "rotation": [
     0.0,
@@ -20284,7 +20309,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4926,
    "role": "talk",
-   "basis": "objective 6960 marker WorldLocation2 13559 (talk of 1)",
+   "basis": "objective 6960 marker WorldLocation2 13559 (talk of 1); corrected by hand: stood where the capture saw Technician Nanci - Objective (18617), retail's Nanci, 0.06 m from the marker; the ring place beside it was inside the rock (production reports 1004, 1818)",
    "provenance": "derived"
   },
   {
@@ -26817,9 +26842,9 @@
    "creature_id": 25413,
    "entity_type": 0,
    "position": [
-    4141.981,
-    -993.745,
-    -195.574
+    3966.749,
+    -1191.766,
+    -140.5911
    ],
    "rotation": [
     0.0,
@@ -26834,7 +26859,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 5578,
    "role": "activate",
-   "basis": "objective 8685 marker WorldLocation2 17980 (activate of 1)",
+   "basis": "objective 8685 marker WorldLocation2 17980 (activate of 1); corrected by hand: stood on the captured Wooden Stake (25412) in the room inside the Fortune's Fool where QuestDirection 214 leads (WorldLocation2 17981); the marker is the hull door outside, 200 m above (production reports 708, 1703)",
    "provenance": "derived"
   },
   {
@@ -28286,56 +28311,6 @@
    "role": "activate",
    "basis": "objective 12557 marker WorldLocation2 24914 (activate of 1)",
    "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 32326,
-   "entity_type": 0,
-   "position": [
-    3602.641,
-    -945.33,
-    653.344
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 0,
-   "display_info": 24783,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 28,
-   "respawn_time_ms": 60000,
-   "quest_id": 6837,
-   "role": "activate",
-   "basis": "objective 12547 has no marker: around the quest giver 32230: guess",
-   "provenance": "guess"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 69099,
-   "entity_type": 0,
-   "position": [
-    3582.641,
-    -944.459,
-    653.344
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 0,
-   "display_info": 24783,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 50,
-   "respawn_time_ms": 60000,
-   "quest_id": 6837,
-   "role": "activate",
-   "basis": "objective 12547 has no marker: around the quest giver 32230: guess",
-   "provenance": "guess"
   },
   {
    "world_id": 51,
@@ -39164,6 +39139,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 65383,
+   "entity_type": 0,
+   "position": [
+    3895.359,
+    -858.589,
+    -1635.103
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2554,
+   "display_info": 25671,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9645,
+   "role": "receiver",
+   "basis": "quest 9645 receiver location (WorldLocation2 47258)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 54689,
    "entity_type": 0,
    "position": [
@@ -39261,31 +39261,6 @@
    "role": "receiver",
    "basis": "quest 9744 receiver location (WorldLocation2 49856)",
    "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 67944,
-   "entity_type": 0,
-   "position": [
-    4173.674,
-    -1051.706,
-    -4062.469
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 0,
-   "display_info": 26004,
-   "faction1": 1322,
-   "faction2": 1322,
-   "level": 10,
-   "respawn_time_ms": 60000,
-   "quest_id": 9798,
-   "role": "kill",
-   "basis": "objective 18782 has no marker: around the quest giver 68467: guess",
-   "provenance": "guess"
   },
   {
    "world_id": 51,
@@ -56903,6 +56878,12 @@
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {
+   "creature_id": 32326,
+   "role": "activate",
+   "quest_id": 6837,
+   "reason": "objective 12547 has no map marker in a world the server spawns"
+  },
+  {
    "creature_id": 34506,
    "role": "giver",
    "quest_id": 6528,
@@ -61601,12 +61582,6 @@
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
-   "creature_id": 67944,
-   "role": "kill",
-   "quest_id": 9798,
-   "reason": "objective 18782 has no map marker in a world the server spawns"
-  },
-  {
    "creature_id": 68171,
    "role": "activate",
    "quest_id": 6479,
@@ -61713,6 +61688,12 @@
    "role": "entrance",
    "quest_id": 0,
    "reason": "no quest direction in world 51 leads to this instance entrance"
+  },
+  {
+   "creature_id": 69099,
+   "role": "activate",
+   "quest_id": 6837,
+   "reason": "objective 12547 has no map marker in a world the server spawns"
   },
   {
    "creature_id": 70218,

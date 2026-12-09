@@ -270,6 +270,15 @@ defmodule BezgelorPortalWeb.RegisterLive do
            )
            |> push_navigate(to: ~p"/login")}
 
+        # A disposable test world takes its accounts from live (Change Realm), never a sign-up.
+        {:error, :registration_closed} ->
+          {:noreply,
+           put_flash(
+             socket,
+             :error,
+             "Sign-up is closed on this test world. Enter it from the live server's Change Realm."
+           )}
+
         {:error, %Ecto.Changeset{} = changeset} ->
           # Check for duplicate email specifically
           errors = changeset.errors
