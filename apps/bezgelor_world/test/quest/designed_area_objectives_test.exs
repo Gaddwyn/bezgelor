@@ -52,7 +52,7 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
       areas = DesignedAreas.all()
       # (6570, 6571: The Final Showdown's chamber and lair, in place of the quest's marker in the mine.)
       assert Enum.sort(Map.keys(areas)) ==
-               [6570, 6571, 8476, 10202, 13714, 14979, 15016, 15096, 18773, 18799, 18801]
+               [6570, 6571, 7536, 8476, 10202, 13714, 14979, 15016, 15096, 18773, 18799, 18801]
 
       for {id, a} <- areas do
         assert a.provenance in ["derived", "guess"], "objective #{id}"
