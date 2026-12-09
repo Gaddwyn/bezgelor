@@ -21,7 +21,8 @@ defmodule BezgelorWorld.Zone.Pets do
       the next ones alternately to one side and the other of it (designed:
       1.5 m apart, 2.5 m for the bots). A pet arrives facing its owner's way.
     * **AI** (`Zone.CreatureCombat.pet_tick/4`, every creature tick): attack
-      the owner's target when it is a living creature hostile to the owner,
+      the owner's target when it is a living unit the owner's own spells could
+      hurt (designed, the owner's rule C4: not an object the player uses),
       with the pet's auto-attack (`pet_attack/1`, else its model's, as
       creatures), with its owner's power (`with_owner_power/2`), turned to
       face its target; the pets of one cast take turns to swing
@@ -149,7 +150,15 @@ defmodule BezgelorWorld.Zone.Pets do
         place: free_place(info)
       }
 
-      position = behind(entity, pet)
+      # A marker (False Retreat's, Spell.DesignedLinks.marker?/1) is dropped at its owner's
+      # feet and stays there: it holds that spot, attacks nothing and takes no place beside
+      # the owner (place -1, which `free_place/1` never hands out).
+      marker? = BezgelorWorld.Spell.DesignedLinks.marker?(creature_id)
+
+      {pet, position} =
+        if marker?,
+          do: {%{pet | passive: true, place: -1} |> Map.put(:spot, entity.position), entity.position},
+          else: {pet, behind(entity, pet)}
 
       # A bot's Dismiss bar: the first slot no other bot holds.
       pet =
@@ -534,7 +543,7 @@ defmodule BezgelorWorld.Zone.Pets do
       # It follows its own place beside the owner: two pets on one point would walk one path.
       follow = Map.get(pet, :spot) || aside(owner_position, yaw(entity), side(pet))
       {c, casts} = CreatureCombat.pet_tick(c, follow, target, now)
-      zone_creatures = %{state.zone_creatures | creatures: Map.put(state.zone_creatures.creatures, guid, c)}
+      zone_creatures = Creatures.update(state.zone_creatures, guid, fn _ -> c end)
       state = put_in(state.player_info[owner].pets[guid], pet)
       {%{state | zone_creatures: zone_creatures}, casts}
     else
@@ -626,14 +635,26 @@ defmodule BezgelorWorld.Zone.Pets do
     with guid when is_integer(guid) <- guid,
          %{entity: entity} = c <- Creatures.get(state.zone_creatures, guid, now),
          true <- (entity.health || 0) > 0,
-         unit = BezgelorWorld.Spell.Unit.from_creature(c),
+         # Not the whole unit: a pet asks this of the creatures around it four times a second.
+         unit = BezgelorWorld.Spell.Unit.target_fields(c),
          # A pet leaves gathering nodes alone (Zone.Harvest), whatever its order or stance.
          false <- gathering_node?(unit),
-         true <- Faction.units_hostile?(owner_unit(info), unit) do
+         true <- owner_may_hurt?(owner_unit(info), unit) do
       %{guid: guid, position: CreatureCombat.current_position(c, now), hit_radius: 1.0}
     else
       _ -> nil
     end
+  end
+
+  # A pet attacks only what its owner's own spells could hurt (`Spell.Caster.damageable?/2`: an
+  # attackable unit, `Spell.Unit.attackable?/1`, that the faction rules let the owner fight), the
+  # owner's rule C4 (designed): not the crates, terminals, mailboxes and other objects the player
+  # clicks to use (reports 1510, 1711). Switch: `config :bezgelor_world,
+  # pets_attack_only_damageable: false` goes back to the faction rule alone.
+  defp owner_may_hurt?(owner, unit) do
+    if Application.get_env(:bezgelor_world, :pets_attack_only_damageable, true),
+      do: BezgelorWorld.Spell.Caster.damageable?(unit, owner),
+      else: Faction.units_hostile?(owner, unit)
   end
 
   @doc "The owner of `guid` when it is a pet, else nil."

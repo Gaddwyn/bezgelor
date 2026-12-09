@@ -21,6 +21,7 @@ defmodule BezgelorDb.Inventory do
   import Ecto.Query
   alias BezgelorDb.{Repo, WriteBehind}
   alias BezgelorDb.Schema.{Bag, InventoryItem}
+  alias BezgelorDb.WornCache
 
   # NexusForever InventoryLocation capacities (Inventory 16, PlayerBank 32) and
   # the EquippedItem indexes that hold inventory bags (Bag0-3) and bank bags.
@@ -173,6 +174,7 @@ defmodule BezgelorDb.Inventory do
       Repo.transaction(fn ->
         do_remove_quantity(items, quantity)
       end)
+      |> worn_changed(character_id, Enum.map(items, & &1.container_type))
     end
   end
 
@@ -182,7 +184,7 @@ defmodule BezgelorDb.Inventory do
   def remove_item_at(character_id, container_type, bag_index, slot) do
     case get_item_at(character_id, container_type, bag_index, slot) do
       nil -> {:error, :not_found}
-      item -> Repo.delete(item)
+      item -> item |> Repo.delete() |> worn_changed(character_id, [container_type])
     end
   end
 
@@ -200,6 +202,7 @@ defmodule BezgelorDb.Inventory do
           slot: slot
         })
         |> Repo.update()
+        |> worn_changed(item.character_id, [item.container_type, container_type])
 
       _existing ->
         {:error, :slot_occupied}
@@ -243,6 +246,7 @@ defmodule BezgelorDb.Inventory do
 
       {item1, item2}
     end)
+    |> worn_changed(item1.character_id, [item1.container_type, item2.container_type])
   end
 
   @doc "Stack items if possible."
@@ -342,6 +346,7 @@ defmodule BezgelorDb.Inventory do
 
           {updated_source, new_item}
         end)
+        |> worn_changed(source_item.character_id, [source_item.container_type, dest_container])
     end
   end
 
@@ -436,7 +441,8 @@ defmodule BezgelorDb.Inventory do
   """
   @spec apply_changes([tuple()]) :: {:ok, [InventoryItem.t()]} | {:error, term()}
   def apply_changes(changes) do
-    Repo.transaction(fn ->
+    result =
+      Repo.transaction(fn ->
       for {:place, item, _, _} <- changes do
         set_location!(item.id, item.container_type, -item.id)
       end
@@ -484,6 +490,26 @@ defmodule BezgelorDb.Inventory do
       end)
       |> Enum.reverse()
     end)
+
+    for character_id <- changes |> Enum.map(&wearer/1) |> Enum.uniq(),
+        do: WornCache.invalidate(character_id, :equipped)
+
+    result
+  end
+
+  # The character whose worn items a change of `apply_changes/1` alters, or nil. A stack count,
+  # durability or runes leave the same items worn.
+  defp wearer({:place, %{container_type: from} = item, to, _}) when from == :equipped or to == :equipped,
+    do: item.character_id
+
+  defp wearer({:delete, %{container_type: :equipped} = item}), do: item.character_id
+  defp wearer({:insert, %{container_type: :equipped} = attrs}), do: attrs.character_id
+  defp wearer(_change), do: nil
+
+  # Passes `result` on, forgetting the cached equipment when one of `containers` is the equipment.
+  defp worn_changed(result, character_id, containers) do
+    if :equipped in containers, do: WornCache.invalidate(character_id, :equipped)
+    result
   end
 
   @doc """

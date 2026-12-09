@@ -150,7 +150,9 @@ defmodule BezgelorPortalWeb.LoginLive do
       </button>
     </p>
     <p id="forgot-password" class="text-center text-sm text-base-content/70 mt-2">
-      Forgot your password? There is no reset yet. Ask via
+      Forgot your password?
+      <.link href={~p"/forgot-password"} class="link link-primary">Reset it by email</.link>.
+      No access to that address? Ask via
       <BezgelorPortalWeb.SiteComponents.contact_links class="link link-primary" bug={false} />.
     </p>
     """
@@ -166,11 +168,11 @@ defmodule BezgelorPortalWeb.LoginLive do
           {:noreply,
            socket
            |> push_navigate(
-             to: ~p"/auth/totp-verify?pending=#{generate_totp_pending_token(account)}"
+             to: ~p"/auth/totp-verify?pending=#{Auth.totp_pending_token(account)}"
            )}
         else
           # No TOTP - finish the sign-in with a POST of the token (see the login-callback form)
-          {:noreply, assign(socket, callback_token: generate_login_token(account))}
+          {:noreply, assign(socket, callback_token: Auth.login_token(account))}
         end
 
       {:error, :invalid_credentials} ->
@@ -248,18 +250,4 @@ defmodule BezgelorPortalWeb.LoginLive do
   end
 
   defp resend_form(email), do: to_form(%{"email" => email}, as: :resend)
-
-  # A token for the callback, valid 60 s there: the account and the address it signed in with
-  defp generate_login_token(account) do
-    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "login_token", {account.id, account.email})
-  end
-
-  # Generate a token for TOTP pending verification (short-lived, 5 minutes)
-  defp generate_totp_pending_token(account) do
-    Phoenix.Token.sign(
-      BezgelorPortalWeb.Endpoint,
-      "totp_pending",
-      {account.id, System.system_time(:second)}
-    )
-  end
 end
