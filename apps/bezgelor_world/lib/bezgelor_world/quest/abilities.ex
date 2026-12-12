@@ -157,6 +157,13 @@ defmodule BezgelorWorld.Quest.Abilities do
     end
   end
 
+  @doc "Build the spell index now (it reads the Spell4Effect table whole), not at the first quest log that needs it."
+  @spec warm() :: :ok
+  def warm do
+    index()
+    :ok
+  end
+
   # child spell => the spells whose Proxy effect casts it, and the spells items cast. Built
   # once from the client tables (a Proxy row with dataBits08 = 1 names a Spell4Base, not a spell).
   defp index do
@@ -210,7 +217,8 @@ defmodule BezgelorWorld.Quest.Abilities do
           parents: parents,
           item_spells: item_spells,
           quest_advances: quest_advances,
-          hidden: hidden
+          hidden: hidden,
+          spell_advanced: spell_advanced(quest_advances, item_spells)
         }
 
         :persistent_term.put({__MODULE__, :index}, index)
@@ -220,6 +228,48 @@ defmodule BezgelorWorld.Quest.Abilities do
         index
     end
   end
+
+  # ids of the ActivateEntity objectives that a self-advancing quest spell advances
+  # (`self_advancing/2`): the quest's objectives are listed in order and the spell's
+  # QuestAdvanceObjective rows name them by index, so the index of a step whose own `data` is 0
+  # ("Release a mapjabbit on the Horizon Plateau", 6963 step 3, QuestObjective 12895) belongs to
+  # the spell its sibling steps name in `data`, as those siblings do.
+  defp spell_advanced(quest_advances, item_spells) do
+    for {spell, by_quest} <- quest_advances,
+        not MapSet.member?(item_spells, spell),
+        {quest_id, indexes} <- by_quest,
+        {:ok, quest} <- [Store.get_quest(quest_id)],
+        rows = for(key <- @quest_objective_keys, do: objective_row(Map.get(quest, key))),
+        Enum.any?(rows, &match?(%{type: @activate_entity, data: ^spell}, &1)),
+        index <- indexes,
+        %{type: @activate_entity, id: id} <- [Enum.at(rows, index)],
+        into: MapSet.new(),
+        do: id
+  end
+
+  defp objective_row(id) when is_integer(id) and id > 0 do
+    case Store.get_quest_objective(id) do
+      {:ok, row} ->
+        %{
+          id: id,
+          type: Map.get(row, :type),
+          data: Map.get(row, :data, 0) || 0
+        }
+
+      _ ->
+        nil
+    end
+  end
+
+  defp objective_row(_id), do: nil
+
+  @doc """
+  Is QuestObjective `objective_id` an ActivateEntity that a quest ability advances
+  (`self_advancing/2`)? It is done by casting that spell, not by coming to its marker
+  (`BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`).
+  """
+  @spec spell_advanced?(term()) :: boolean()
+  def spell_advanced?(objective_id), do: MapSet.member?(index().spell_advanced, objective_id)
 
   defp objective_spell(%{type: type, data: data}) when type in @spell_success_types and data > 0, do: data
   defp objective_spell(%{id: id}), do: ZoneAbilities.spell_for(id)
