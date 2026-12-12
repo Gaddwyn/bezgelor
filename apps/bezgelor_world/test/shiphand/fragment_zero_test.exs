@@ -226,6 +226,53 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
     end
   end
 
+  describe "the way out" do
+    @exit_ship 69_013
+
+    test "the client's exit object, Creature2 69013 on InstancePortal 185 (an exit), is the instance's exit portal" do
+      doc = Instances.for_world(@world)
+      assert [entrance] = Enum.filter(doc["entrances"], &(&1["kind"] == "exit_portal"))
+      assert entrance["creature_id"] == @exit_ship
+      assert entrance["instance_portal_id"] == 185
+
+      assert {:ok, %{direction: :exit, instance_portal_id: 185}} =
+               BezgelorWorld.Instances.portal(@exit_ship)
+    end
+
+    test "the exit ship stands once the event has finished, in success and in failure" do
+      for {result, id} <- [{:success, 7_711}, {:failure, 7_712}] do
+        zone = zone()
+        enter_sturdy(zone, connection(), position: wl(48_725), id: id)
+        flush()
+        assert eventually(fn -> event(zone, @event) end, 3_000)
+        assert count_of(zone, @exit_ship) == 0, "the exit ship stands before the end"
+
+        assert :ok = activity(zone, {:stop, @event, result})
+
+        assert eventually(fn -> count_of(zone, @exit_ship) == 1 end, 10_000),
+               "after #{result}: #{count_of(zone, @exit_ship)} exit ships"
+
+        assert [ship] = creatures_of(zone, @exit_ship, {0.0, 0.0, 0.0}, 100_000.0)
+        {x, _y, z} = ship.entity.position
+        assert_in_delta x, 9_859.7, 0.5
+        assert_in_delta z, -5_832.5, 0.5
+      end
+    end
+
+    test "the exit ship is not put up while fragment_zero_exit is off" do
+      Application.put_env(:bezgelor_world, :fragment_zero_exit, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :fragment_zero_exit) end)
+
+      zone = zone()
+      enter_sturdy(zone, connection(), position: wl(48_725), id: 7_713)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert :ok = activity(zone, {:stop, @event, :success})
+      assert_action(zone, {:match, :finish, :success})
+      refute eventually(fn -> count_of(zone, @exit_ship) > 0 end, 1_500)
+    end
+  end
+
   describe "the friendly Skeech leads the group" do
     test "once Follow the friendly Skeech is active, the Skeech walks ahead toward the ambush" do
       zone = zone()
