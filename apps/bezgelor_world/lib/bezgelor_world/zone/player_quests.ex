@@ -52,6 +52,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spell_success_types [11, 13, 35, 36]
 
   @no_item 300
+  # QuestState Mentioned.
+  @mentioned_state 5
 
   # The operations whose refusal the player is told about (`refusal/5`).
   @told_ops [:accept, :complete, :finish]
@@ -402,10 +404,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def set_ignored(info, quest_id, ignored),
     do: run(info, :ignore, quest_id, QuestLog.set_ignored(log(info), quest_id, ignored))
 
-  @doc "Progress objectives of QuestObjectiveType `type` with `data`."
+  @doc """
+  Progress objectives of QuestObjectiveType `type` with `data`. A public event's success (CompleteEvent 25,
+  `data` the event) also does the in-instance expedition quests' steps that event stands for
+  (`ObjectiveRules.event_success_objectives/0`).
+  """
   @spec objective(map(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {map(), outbound()}
-  def objective(info, type, data, progress \\ 1),
+  def objective(info, type, data, progress \\ 1)
+
+  def objective(info, 25 = type, data, progress) do
+    events = ObjectiveRules.event_success_objectives()
+    match? = fn _quest_id, o -> (o.type == type and o.data == data) or Map.get(events, o.id) == data end
+    run(info, :objective, type, QuestLog.objective_update_matching(log(info), match?, progress))
+  end
+
+  def objective(info, type, data, progress),
     do: run(info, :objective, type, QuestLog.objective_update(log(info), type, data, progress))
 
   @doc """
@@ -430,6 +444,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec imbuements_changed(map()) :: {map(), outbound()}
   def imbuements_changed(info) do
+    # With nothing worn that has an imbuement quest there is nothing to give or to finish, and
+    # the equipment is not read: this runs in the zone for every looted item.
+    if Enum.any?(worn_item_ids(info), &Imbuements.offered?/1), do: give_and_complete(info), else: {info, []}
+  end
+
+  defp give_and_complete(info) do
     {info, given} =
       info
       |> worn()
@@ -516,6 +536,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
+  # The Item2 ids worn, from `BezgelorDb.WornCache`; [] without a character or on error, as `worn/1`.
+  defp worn_item_ids(info) do
+    case character_id(info) do
+      id when is_integer(id) -> Enum.map(BezgelorDb.WornCache.equipped(id), & &1.item_id)
+      _ -> []
+    end
+  rescue
+    error ->
+      Logger.debug("No equipment for character #{character_id(info)}: #{Exception.message(error)}")
+      []
+  catch
+    :exit, reason ->
+      Logger.debug("No equipment for character #{character_id(info)}: #{inspect(reason)}")
+      []
+  end
+
   # A kill counts for an imbuement quest only while an item asking for it is worn.
   defp imbuement_worn?(info, quest_id),
     do: not Imbuements.quest?(quest_id) or Map.has_key?(Imbuements.wanted(worn(info)), quest_id)
@@ -538,8 +574,26 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec interacted(map(), non_neg_integer(), term(), non_neg_integer() | nil) ::
           {map(), outbound()}
-  def interacted(info, creature_id, unit_guid \\ nil, checklist_bit \\ nil),
-    do: creature_event(info, {:interact, creature_id}, unit_guid, checklist_bit)
+  def interacted(info, creature_id, unit_guid \\ nil, checklist_bit \\ nil) do
+    {info, out} = creature_event(info, {:interact, creature_id}, unit_guid, checklist_bit)
+    {info, handed} = hand_in_designed(info, creature_id)
+    {info, out ++ handed}
+  end
+
+  # The quests a designed call started (`designed_calls/2`) that the creature receives and the player has
+  # Achieved: completed as a talk to the receiver does. The client's own hand-in dialog is not offered for
+  # them (Prerequisite 6232 on the quest and its M.A.C.; the M.A.C. answers as a Trainer, type 0x2A), and
+  # the interaction reaches the zone whatever its type.
+  defp hand_in_designed(info, creature_id) do
+    for quest_id <- DesignedCalls.quest_ids(),
+        creature_id in Relations.receivers(quest_id),
+        QuestLog.quest_state(log(info), quest_id) == QuestLog.state(:achieved),
+        reduce: {info, []} do
+      {info, out} ->
+        {info, more} = finish(info, quest_id)
+        {info, out ++ more}
+    end
+  end
 
   @doc """
   The player activated (used) a visible creature, e.g. freed a Trapped
@@ -674,7 +728,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
     case {wanted?, character_id(info)} do
       {true, id} when is_integer(id) ->
-        equipped(info, Enum.map(PlayerProperties.equipped_items(%{id: id}), & &1.item_id))
+        equipped(info, worn_item_ids(info))
 
       _ ->
         {info, []}
@@ -805,7 +859,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   defp repeatable?(quest_id) do
     case Info.get(quest_id) do
-      {:ok, info_q} -> Info.repeat_period(info_q) != 0
+      {:ok, info_q} -> Info.take_again?(info_q)
       :error -> false
     end
   end
@@ -976,10 +1030,16 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
+  # A marker objective that a designed zone also completes (`Quest.DesignedAreas`, `"also": true`) is
+  # done anywhere in that zone, as an EnterZone is: a step reached in the zone it asks for (#1609).
   defp arrived?(objective, zones, world_id, position) do
     case ObjectiveRules.destination_zone(objective) do
-      nil -> ObjectiveRules.at_location?(objective, world_id, position)
-      zone_id -> zone_id in zones
+      nil ->
+        ObjectiveRules.at_location?(objective, world_id, position) or
+          ObjectiveRules.zone_area?(objective, zones)
+
+      zone_id ->
+        zone_id in zones
     end
   end
 
@@ -1022,6 +1082,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec zone_entered(map(), non_neg_integer(), non_neg_integer(), map()) :: {map(), outbound()}
   def zone_entered(info, world_id, zone_id, ctx \\ %{}) do
+    # The zone and world the player is in (`zone_calls/2` checks the calls of them after a quest change).
+    info = info |> Map.put(:world_id, world_id) |> Map.put(:world_zone_id, zone_id)
     zones = zone_and_parents(zone_id)
     zone_set = MapSet.new(zones)
 
@@ -1043,7 +1105,18 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     })
 
     player = communicator_player(info, Map.get(ctx, :unit, %{}))
+    {info, calls} = ring_server_calls(info, world_id, zone_id, zones, player, Map.get(ctx, :now))
 
+    {info, mentions} =
+      designed_calls(Map.put(info, :world_zone_id, zone_id), Map.get(ctx, :unit, %{}))
+
+    {info, out ++ calls ++ mentions}
+  end
+
+  # Rings at most one server-started call of the zones `zones` the player meets and has not had rung
+  # this session (`rung_calls`), none within `call_gap_ms/0` of the last. Shared by a zone entry and
+  # a quest change (`zone_calls/2`).
+  defp ring_server_calls(info, world_id, zone_id, zones, player, now_ms) do
     # Each call rings once per stay in the zone instance: the client answers a
     # call it plays with ClientCommunicatorAction (the quest becomes Mentioned
     # and stops being deliverable), so a call it did not engage on would ring
@@ -1056,7 +1129,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     # a delay arrives after the others), so calls sent together hide each other (round 12: Deadstar
     # Annihilation's delayed call hid Yeti Extermination's). A zone entry rings at most one, and none
     # within `call_gap_ms/0` of the last; the others ring at later zone entries of the stay.
-    now = Map.get(ctx, :now) || System.monotonic_time(:millisecond)
+    now = now_ms || System.monotonic_time(:millisecond)
     last = Map.get(info, :last_call_at)
 
     ids =
@@ -1077,20 +1150,66 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
     info = Map.put(info, :rung_calls, MapSet.union(rung, MapSet.new(ids)))
     info = if ids == [], do: info, else: Map.put(info, :last_call_at, now)
-
-    {info, mentions} =
-      designed_calls(Map.put(info, :world_zone_id, zone_id), Map.get(ctx, :unit, %{}))
-
-    {info, out ++ calls ++ mentions}
+    {info, calls}
   end
 
   @doc """
+  Server-started calls (`Communicator.server_calls/3`) for the zone the player is in, checked after a
+  quest change or a level up, as `designed_calls/2` is. Call 2596 (Caretaker, WorldZone 1310) delivers
+  "Automated Repairs" (5860) once "Seizing Control" (5859) is done: a player who finishes it inside the
+  zone never met the call at a zone entry, so it never rang. A call is rung once per session (the
+  `rung_calls` set), so a call already sent or answered does not ring again. Switch:
+  `config :bezgelor_world, quest_change_calls: false` turns this off (the default is on).
+  """
+  @spec zone_calls(map(), map()) :: {map(), outbound()}
+  def zone_calls(info, ctx \\ %{}) do
+    with true <- quest_change_calls?(),
+         zone when is_integer(zone) and zone > 0 <- Map.get(info, :world_zone_id),
+         world_id when is_integer(world_id) and world_id > 0 <- Map.get(info, :world_id),
+         zones = zone_and_parents(zone),
+         # Cost guard: the player's facts are built only when a server-started row is in the zone.
+         true <- Communicator.server_rows_in?(zones) do
+      player = communicator_player(info, Map.get(ctx, :unit, %{}))
+      ring_server_calls(info, world_id, zone, zones, player, Map.get(ctx, :now))
+    else
+      _ -> {info, []}
+    end
+  end
+
+  @doc """
+  The zone's server-started calls (`zone_calls/2`), but only when a quest's state changed since
+  `old_log` (accept, achieve, complete, abandon, and Mentioned or Ignored): an objective tick or a
+  kill credit changes no state, so it checks nothing. A call held back by the call gap waits for
+  the next state change or zone entry (no timer). Switch: `quest_change_calls` (`zone_calls/2`).
+  """
+  @spec quest_changed(map(), QuestLog.t() | nil, map()) :: {map(), outbound()}
+  def quest_changed(info, old_log, ctx \\ %{}) do
+    if states_changed?(old_log, Map.get(info, :quests)),
+      do: zone_calls(info, ctx),
+      else: {info, []}
+  end
+
+  defp states_changed?(old_log, new_log), do: quest_states(old_log) != quest_states(new_log)
+
+  defp quest_states(%{quests: quests}) when is_map(quests),
+    do: Map.new(quests, fn {id, quest} -> {id, Map.get(quest, :state)} end)
+
+  defp quest_states(_log), do: %{}
+
+  defp quest_change_calls?,
+    do: Application.get_env(:bezgelor_world, :quest_change_calls, true) != false
+
+  @doc """
   Ring the designed calls (`BezgelorWorld.Quest.DesignedCalls`) the player now meets: each quest they
-  deliver is Mentioned as a ClientCommunicatorAction would make it (`QuestLog.mention/2`: stored, and
-  sent as ServerQuestStateChange), so its giver offers it now and after a relog. The player's WorldZone
-  is the one the last ClientZoneChange set (`:world_zone_id`). Checked on zone entry, and after every
-  quest change and level up; once Mentioned (or taken) the record's own quest condition fails, so a
-  call rings once. `unit` is the player's spell unit (the delivered quests' prerequisites read it).
+  deliver is started (`QuestLog.push/3`: Accepted, and Achieved at once when it has no objectives),
+  stored and sent as ServerQuestStateChange. The client cannot offer these quests (they carry
+  Prerequisite 6232, "Level < 1", and so do their givers), so a Mention would never become an offer;
+  the receiver's talk hands them in (`interacted/4`). A quest an earlier build left Mentioned is
+  started too; one the player ignored, abandoned, has or finished is not. The player's WorldZone is the
+  one the last ClientZoneChange set (`:world_zone_id`). Checked on zone entry, and after every quest
+  change and level up; once started the record's own quest condition fails, so a call rings once, and
+  the client's ClientCommunicatorAction for it changes nothing. `unit` is the player's spell unit (the
+  delivered quests' prerequisites read it).
   """
   @spec designed_calls(map(), map()) :: {map(), outbound()}
   def designed_calls(info, unit \\ %{}) do
@@ -1101,15 +1220,16 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         Enum.reduce(DesignedCalls.all(), {info, []}, fn call, {info, out} ->
           # Cheap checks first: this runs after every quest change of every player.
           player =
-            if QuestLog.quest_state(log(info), call.questIdDelivered) == nil,
+            if QuestLog.quest_state(log(info), call.questIdDelivered) in [nil, @mentioned_state],
               do: info |> designed_player(unit) |> Map.put(:zones, zones)
 
           if player && Communicator.meets?(call, player) do
             quest_id = call.questIdDelivered
-            {info, more} = run(info, :mention, quest_id, QuestLog.mention(log(info), quest_id))
+            ctx = check_ctx(info, %{unit: unit})
+            {info, more} = run(info, :push, quest_id, QuestLog.push(log(info), quest_id, ctx))
 
             Logger.info(
-              "[Quest] Character #{Map.get(info.character, :id)} designed call #{call.id}: #{quest_id} Mentioned"
+              "[Quest] Character #{Map.get(info.character, :id)} designed call #{call.id}: #{quest_id} started"
             )
 
             emit(info, :communicator_call, %{call_id: call.id, world_zone_id: zone})
@@ -1579,19 +1699,55 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {Map.delete(info, :reward_source), out}
   end
 
+  # RewardProperty 1 (experience).
+  @reward_property_xp 1
+
+  # The XP bonus of the player's RewardPropertyModifier auras, those of its entitlement buffs left
+  # out (they are in `xp_bonus`).
+  defp aura_xp_bonus(info) do
+    entitlement = Map.get(info, :entitlement_buffs, [])
+
+    for %{reward_bonus: {@reward_property_xp, bonus}, spell4_id: spell} <-
+          Map.values(Map.get(info, :auras) || %{}),
+        spell not in entitlement,
+        reduce: 0.0 do
+      acc -> acc + bonus
+    end
+  end
+
   # ExpReason.Cheat: GM grants are not boosted.
   @xp_reason_cheat 1
+  # ExpReason.KillCreature: the only experience that drops OmniBits.
+  @xp_reason_kill_creature 2
 
-  @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups and the entitlement XP bonus."
+  @doc """
+  Grant experience (NexusForever `XpManager.GrantXp`), with level ups and the entitlement XP bonus, and
+  the OmniBits a creature kill drops (`BezgelorWorld.Account.OmniBits`).
+  """
   @spec grant_xp(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def grant_xp(info, amount, reason) do
+    {info, out} = grant_experience(info, amount, reason)
+
+    if out != [] and reason == @xp_reason_kill_creature do
+      earned = BezgelorWorld.Account.OmniBits.earn(Map.get(info.character, :account_id), Map.get(info, :guid))
+      {info, out ++ Enum.map(earned, &player/1)}
+    else
+      {info, out}
+    end
+  end
+
+  defp grant_experience(info, amount, reason) do
     # The XP bonus of an entitlement buff (2-Step Verification: +5%), except for GM grants
     # (reason 1, Cheat).
+    # and the XP bonus of its RewardPropertyModifier auras (the Settler's Experience Stations).
     amount =
       if reason == @xp_reason_cheat,
         do: amount,
         else:
-          BezgelorWorld.Account.EntitlementEffects.apply_xp(amount, Map.get(info, :xp_bonus, 0.0))
+          BezgelorWorld.Account.EntitlementEffects.apply_xp(
+            amount,
+            Map.get(info, :xp_bonus, 0.0) + aura_xp_bonus(info)
+          )
 
     character = info.character
     level = Map.get(character, :level) || 1
@@ -1745,7 +1901,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     open = %{player | meets_prerequisite: fn _ -> true end}
 
     deliverable? = fn quest_id ->
-      with nil <- QuestLog.quest_state(log, quest_id),
+      with state when state in [nil, @mentioned_state] <- QuestLog.quest_state(log, quest_id),
            {:ok, info_q} <- Info.get(quest_id) do
         QuestLog.meets_prerequisites?(log, info_q, open)
       else
@@ -2120,6 +2276,42 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spec unit_spent?(map(), non_neg_integer(), term()) :: boolean()
   def unit_spent?(info, creature_id, unit_key),
     do: unit_recorded?(info, unit_key) and not unit_usable?(info, creature_id, unit_key)
+
+  @doc """
+  Does the unit's own interaction read its checklist bit: its `prerequisiteIdAnimState`, followed
+  through the type 11 references it holds, has a type 94 condition (the unit's bit in a checklist's
+  progress, `checklist_shown?/3`)? The Signal Flare of "Lighting the Way" (26016) does, through
+  11686, so the client stops offering it while its bit is set. A unit whose gate does not read its
+  bit (a Trapped Scanbot, 25036, whose gate 8509 is a quest state) is offered as it was before the
+  bit was set, so a unit spent by its own use is not kept in view by the bit (#1324).
+  """
+  @spec interaction_reads_checklist_bit?(non_neg_integer()) :: boolean()
+  def interaction_reads_checklist_bit?(creature_id) do
+    with {:ok, creature} <- BezgelorData.Store.get_creature_full(creature_id),
+         id when is_integer(id) and id > 0 <- Map.get(creature, :prerequisiteIdAnimState) do
+      prerequisite_reads_bit?(id, 4)
+    else
+      _ -> false
+    end
+  end
+
+  defp prerequisite_reads_bit?(_id, 0), do: false
+
+  defp prerequisite_reads_bit?(id, depth) do
+    case BezgelorData.Store.get_prerequisite(id) do
+      {:ok, row} ->
+        Enum.any?(0..2, fn i ->
+          case Map.get(row, :"prerequisiteTypeId#{i}") do
+            94 -> true
+            11 -> prerequisite_reads_bit?(Map.get(row, :"objectId#{i}"), depth - 1)
+            _ -> false
+          end
+        end)
+
+      _ ->
+        false
+    end
+  end
 
   @doc "Has the unit `unit_key` a live record in any quest of the player's log (`quest.used_units`)?"
   @spec unit_recorded?(map(), term()) :: boolean()
