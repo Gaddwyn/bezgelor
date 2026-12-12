@@ -749,7 +749,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   defp charge(info, price) do
     case Wallet.charge(info.character.id, price) do
       {:ok, structs} -> {:ok, structs}
-      {:error, :insufficient} -> {:error, :insufficient}
+      {:error, reason} -> {:error, reason}
     end
   end
 
