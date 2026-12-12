@@ -13592,6 +13592,11 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   event spawns the weakest recorded kind (Creature2Difficulty, then the most captured in the world). Seven events
   gain a definition: Security Avatar Shutdown, Hidden Mine (263), the four Hidden Caverns of Galeras and Meteorite
   Crash.
+  When a word of the objective text names some of the recorded kinds (in their name or Creature2 description), only
+  those are taken ("Exterminate Skeech": the Duskfall Scratcher, a Skeech, not the Duskfall Gnasher, a skug). When it
+  names none and every recorded kind was also recorded in another event (the three Hidden Mines of Algoroc record
+  each other's units), the creature of the text's word is kept ("Exterminate Marauders": the Marauder
+  Electroscanner).
 - **AchievementAdvance spell effect** (2026-12-05). Spell4Effects type 0x5C (48 rows) advances an achievement of each
   player it hits: dataBits00 is the Achievement, dataBits01 the progress ("Snow Smash" 3504 from the Northern Wilds
   avalanche, "The Big Cheese" 4245, "Spines of Doom" 4217 with value 15, the emotes at capital NPCs 4778-4791). Read

@@ -409,6 +409,17 @@ def resolve_creatures(ctx, ev, o, pos, radius, use_group=True, want=None, group_
         if o['type'] in EVENT_UNITS:
             rec = [c for c in usable(ctx.event_units.get(ev.id, ()))
                    if c in ctx.ours.creatures and is_unit_name(ctx.cname(c)) and c not in named_elsewhere(ctx, ev, o)]
+            # When a word of the text names some of the recorded kinds (their name or description), only those:
+            # the Hidden Mines of Algoroc record each other's units, and "Exterminate Skeech" is not a skug. When it
+            # names none and every recorded kind was also recorded in another event, the record is that mix, not
+            # this event's own: the creature of the text's word found above is kept.
+            toks = text_tokens(text)
+            named = [c for c in rec if toks & creature_words(ctx, c)]
+            shared = all(any(c in units for e, units in ctx.event_units.items() if e != ev.id) for c in rec)
+            if named:
+                rec = named
+            elif found and shared:
+                return found
             near = [c for c in rec if in_area(ctx, ev.world, c, pos, radius)]
             if near or rec:
                 # The weakest kind first (Creature2Difficulty), then the most captured in the world: the event spawns
@@ -427,6 +438,20 @@ STOP = {'kill', 'slay', 'destroy', 'eliminate', 'defeat', 'wipe', 'clear', 'defe
         'invading', 'escaped', 'within', 'vicinity', 'around', 'inside', 'their', 'these', 'those', 'other', 'before',
         'after', 'while', 'until', 'enemies', 'creatures', 'forces', 'troops', 'exterminate', 'stop', 'attack',
         'ancient', 'large', 'giant', 'every', 'remaining', 'nearby', 'using', 'from', 'with', 'into', 'that', 'this'}
+
+
+def text_tokens(text):
+    """The distinctive words of an objective text (five letters or more, not STOP), plural s dropped."""
+    clean = re.sub(r'\$[a-z]*\([^)]*\)', ' ', text or '')
+    return {w[:-1] if w.endswith('s') else w for w in (x.lower() for x in re.findall(r"[A-Za-z']+", clean))
+            if len(w) >= 5 and w not in STOP}
+
+
+def creature_words(ctx, cid):
+    """The words of a creature's name and of its Creature2 description, plural s dropped."""
+    c = ctx.ours.creatures.get(cid) or {}
+    words = re.findall(r"[a-z']+", ('%s %s' % (ctx.cname(cid), c.get('description') or '')).lower())
+    return {w[:-1] if w.endswith('s') else w for w in words}
 
 
 def area_token(ctx, ev, text, pos, radius):

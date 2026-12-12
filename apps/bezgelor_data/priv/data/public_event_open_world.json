@@ -95,7 +95,7 @@
    "objective_spawns": {
     "1020": [
      {
-      "creature_id": 21955,
+      "creature_id": 34966,
       "count": 6,
       "radius": 14.0,
       "aggro": true,
@@ -108,7 +108,7 @@
     ]
    },
    "provenance": "guess",
-   "basis": "derived: the event's WorldLocation2 29370; objective 1020 Exterminate: Jabbithole recorded 3 creature kinds in the event (Augmented Slateform Charger, Deadstar Mechanic, Deadstar Punisher); 0 captured in the area, the event spawns 6 more (Creature2 21955, Augmented Slateform Charger). Guesses: proximity start, area radius, where and how many of the spawned units (docs/design/designed-values.md, Public events)"
+   "basis": "derived: the event's WorldLocation2 29370; objective 1020 Exterminate: the word \"marauder (the nearest in 668 m)\" of the text names 1 captured creature kinds in the area (Marauder Electroscanner); 0 captured in the area, the event spawns 6 more (Creature2 34966, Marauder Electroscanner). Guesses: proximity start, area radius, where and how many of the spawned units (docs/design/designed-values.md, Public events)"
   },
   {
    "id": 263,
@@ -126,7 +126,7 @@
    "objective_spawns": {
     "1021": [
      {
-      "creature_id": 17303,
+      "creature_id": 20978,
       "count": 6,
       "radius": 14.0,
       "aggro": true,
@@ -139,7 +139,7 @@
     ]
    },
    "provenance": "guess",
-   "basis": "derived: the event's WorldLocation2 29371; objective 1021 Exterminate: Jabbithole recorded 7 creature kinds in the event (Deadstar Mechanic, Deadstar Punisher, Duskfall Creeper); 0 captured in the area, the event spawns 6 more (Creature2 17303, Duskfall Gnasher). Guesses: proximity start, area radius, where and how many of the spawned units (docs/design/designed-values.md, Public events)"
+   "basis": "derived: the event's WorldLocation2 29371; objective 1021 Exterminate: Jabbithole recorded 2 creature kinds in the event (Duskfall Scratcher, Duskfall Shaman); 0 captured in the area, the event spawns 6 more (Creature2 20978, Duskfall Scratcher). Guesses: proximity start, area radius, where and how many of the spawned units (docs/design/designed-values.md, Public events)"
   },
   {
    "id": 264,
@@ -157,7 +157,7 @@
    "objective_spawns": {
     "1022": [
      {
-      "creature_id": 17303,
+      "creature_id": 21003,
       "count": 6,
       "radius": 14.0,
       "aggro": true,
@@ -170,7 +170,7 @@
     ]
    },
    "provenance": "guess",
-   "basis": "derived: the event's WorldLocation2 29372; objective 1022 Exterminate: Jabbithole recorded 10 creature kinds in the event (Augmented Rockhound Guardian, Augmented Rockhound Slasher, Augmented Slateform Charger); 0 captured in the area, the event spawns 6 more (Creature2 17303, Duskfall Gnasher). Guesses: proximity start, area radius, where and how many of the spawned units (docs/design/designed-values.md, Public events)"
+   "basis": "derived: the event's WorldLocation2 29372; objective 1022 Exterminate: Jabbithole recorded 3 creature kinds in the event (Augmented Rockhound Guardian, Augmented Rockhound Slasher, Augmented Slateform Charger); 0 captured in the area, the event spawns 6 more (Creature2 21003, Augmented Rockhound Slasher). Guesses: proximity start, area radius, where and how many of the spawned units (docs/design/designed-values.md, Public events)"
   },
   {
    "id": 221,

@@ -121,6 +121,22 @@ defmodule BezgelorWorld.PublicEvent.OpenWorldEventsTest do
     assert e["basis"] =~ "Jabbithole recorded"
   end
 
+  # The three Hidden Mines of Algoroc record each other's units: a word of the text picks among them, and a text
+  # that names none of them keeps the creature of its word.
+  test "the Hidden Mines of Algoroc spawn the kind their text names" do
+    spawns = fn id, objective ->
+      e = Enum.find(generated(), &(&1["id"] == id))
+      Enum.map(e["objective_spawns"][objective], & &1["creature_id"])
+    end
+
+    # "Exterminate Marauders": none of the recorded kinds is a marauder; the Marauder Electroscanner.
+    assert spawns.(262, "1020") == [34_966]
+    # "Exterminate Skeech": the Duskfall Scratcher (a Skeech), not the Duskfall Gnasher (a skug).
+    assert spawns.(263, "1021") == [20_978]
+    # "Exterminate Augmented Creatures": an Augmented Rockhound, not a skug.
+    assert spawns.(264, "1022") == [21_003]
+  end
+
   test "an objective a captured creature's name or a word of the text settles keeps it (Tempest Refuge Invasion)" do
     e = Enum.find(generated(), &(&1["id"] == 43))
     refute e["basis"] =~ "Jabbithole"
