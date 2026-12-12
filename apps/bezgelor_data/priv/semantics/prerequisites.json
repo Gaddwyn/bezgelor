@@ -503,7 +503,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The local player's display gender is `value` (Equal) or is not (NotEqual).",
+   "meaning": "The local player's display gender is `value` (Equal) or is not (NotEqual). The client's failure text says: 'Gender requirement not met'.",
    "name": "Gender",
    "special_cases": [],
    "status": "established",
@@ -828,7 +828,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The non-player unit's bit (its QuestChecklistIdx) is set in path mission `objectId`'s objective flags (Equal) or is not (NotEqual); with no non-player unit, Equal fails and NotEqual holds.",
+   "meaning": "The non-player unit's bit (its QuestChecklistIdx) is set in path mission `objectId`'s objective flags (Equal) or is not (NotEqual); with no non-player unit, Equal fails and NotEqual holds. The client's failure text says: 'Quest object requirement not met'.",
    "name": "QuestObjective7",
    "special_cases": [],
    "status": "established",
@@ -1013,7 +1013,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "Path mission `objectId`'s completed count (its objective flags' bit count for a checklist mission, the flags as a number otherwise) compared with `value`, any comparison; a mission the client was not given counts 0.",
+   "meaning": "Path mission `objectId`'s completed count (its objective flags' bit count for a checklist mission, the flags as a number otherwise) compared with `value`, any comparison; a mission the client was not given counts 0. The client's failure text says: 'Player path mission count not correct'.",
    "name": "PlayerPathMissionCount",
    "special_cases": [],
    "status": "established",
@@ -1484,7 +1484,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "Whether the unit is dead (1) or not (0), compared Equal or NotEqual with `value`; any other comparison fails. The client counts a unit dead when its death fields (+0x250, +0x254) are set or its state (+0x80) is 23.",
+   "meaning": "Whether the unit is dead (1) or not (0), compared Equal or NotEqual with `value`; any other comparison fails. The client counts a unit dead when its death fields (+0x250, +0x254) are set or its state (+0x80) is 23. The client's failure text says: 'Player death state not correct'.",
    "name": "DeadState",
    "special_cases": [],
    "status": "established",
@@ -1709,7 +1709,7 @@
      "statement": "The objective's vfunc +0x98 answers its count; the community table says some objectives answer their owning team"
     }
    ],
-   "meaning": "Public event objective `objectId`'s count compared with `value`, any comparison, while its event is active; 0 otherwise.",
+   "meaning": "Public event objective `objectId`'s count compared with `value`, any comparison, while its event is active; 0 otherwise. The client's failure text says: 'Public event objective requirement not met'.",
    "name": "Unknown123",
    "next_experiment": "Read the public event objective classes' vfunc +0x98 for which types answer a team.",
    "special_cases": [],
@@ -1796,7 +1796,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The challenge `objectId` is on cooldown (Equal) or is not (NotEqual): ServerChallengeUpdate's OnCooldown bit.",
+   "meaning": "The challenge `objectId` is on cooldown (Equal) or is not (NotEqual): ServerChallengeUpdate's OnCooldown bit. The client's failure text says: 'Challenge requirement not met'.",
    "name": "Challenge125",
    "special_cases": [],
    "status": "established",
@@ -2031,7 +2031,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The item `value` is equipped (Equal) or is not (NotEqual).",
+   "meaning": "The item `value` is equipped (Equal) or is not (NotEqual). The client's failure text says: 'Item equipment requirement not met'.",
    "name": "ItemEquipped",
    "special_cases": [],
    "status": "established",
@@ -3187,7 +3187,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "Path mission `objectId`'s state (GetMissionState: 0 not given, 1 not started Scan, 2 unlocked, 3 started, 4 complete) compared with `value`, any comparison.",
+   "meaning": "Path mission `objectId`'s state (GetMissionState: 0 not given, 1 not started Scan, 2 unlocked, 3 started, 4 complete) compared with `value`, any comparison. The client's failure text says: 'Path mission requirement not met'.",
    "name": "PathMission155",
    "special_cases": [],
    "status": "established",
@@ -3273,7 +3273,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The distance from the unit to WorldLocation2 `objectId` compared with `value` (a float), any comparison; a location of another world, or none, fails.",
+   "meaning": "The distance from the unit to WorldLocation2 `objectId` compared with `value` (a float), any comparison; a location of another world, or none, fails. The client's failure text says: 'Distance requirements not met'.",
    "name": "DistanceToWorldLocation",
    "special_cases": [],
    "status": "established",
@@ -4492,7 +4492,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The player has unlocked PetFlair `objectId` (Equal) or has not (NotEqual); false for a unit that is not a player. `value` is unread.",
+   "meaning": "The player has unlocked PetFlair `objectId` (Equal) or has not (NotEqual); false for a unit that is not a player. `value` is unread. The client's failure text says: 'Pet flair requirement not met'.",
    "name": "PetFlair",
    "special_cases": [],
    "status": "established",
@@ -4733,7 +4733,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The unit's UnitRace is `value` (Equal) or is not (NotEqual); a unit without one reads 0.",
+   "meaning": "The unit's UnitRace is `value` (Equal) or is not (NotEqual); a unit without one reads 0. The client's failure text says: 'Racial requirement not met'.",
    "name": "Racial",
    "special_cases": [],
    "status": "established",
@@ -5032,7 +5032,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "Bit `value` of achievement `objectId`'s data (a checklist's rows: bits 0-31 of data0, 32-63 of data1) is set (Equal) or is not (NotEqual).",
+   "meaning": "Bit `value` of achievement `objectId`'s data (a checklist's rows: bits 0-31 of data0, 32-63 of data1) is set (Equal) or is not (NotEqual). The client's failure text says: 'Achievement object requirement not met'.",
    "name": "AchievementObject",
    "special_cases": [],
    "status": "established",
@@ -5565,7 +5565,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The unit's shield as a percentage of its maximum compared with `value` (a float), any comparison.",
+   "meaning": "The unit's shield as a percentage of its maximum compared with `value` (a float), any comparison. The client's failure text says: 'Shield requirement not met'.",
    "name": "Shield215",
    "special_cases": [],
    "status": "established",
@@ -6341,7 +6341,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The AMP (EldanAugmentation) `objectId` is among the player's unlocked AMPs (Equal) or is not (NotEqual); any other unit fails. `value` is unread. The AMP items' 'already unlocked' gate.",
+   "meaning": "The AMP (EldanAugmentation) `objectId` is among the player's unlocked AMPs (Equal) or is not (NotEqual); any other unit fails. `value` is unread. The AMP items' 'already unlocked' gate. The client's failure text says: 'Eldan augmentation requirement not met'.",
    "name": "UnlockedAmp",
    "special_cases": [],
    "status": "established",
@@ -6959,7 +6959,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The item `value` is held (Equal) or not (NotEqual), equipped, in the bags, in the bank or in the shared realm bank; any other comparison fails. Same scan as ItemOnCharacter (14) with the bank added; `objectId` is unread.",
+   "meaning": "The item `value` is held (Equal) or not (NotEqual), equipped, in the bags, in the bank or in the shared realm bank; any other comparison fails. Same scan as ItemOnCharacter (14) with the bank added; `objectId` is unread. The client's failure text says: 'Inventory requirement not met'.",
    "name": "Inventory",
    "special_cases": [],
    "status": "established",
@@ -8847,7 +8847,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "A unit of Creature2 `objectId` is within `value` metres of the unit (Equal), or none is (NotEqual); dead units count.",
+   "meaning": "A unit of Creature2 `objectId` is within `value` metres of the unit (Equal), or none is (NotEqual); dead units count. The client's failure text says: 'Distance requirement not met'.",
    "name": "CreatureWithinDistance",
    "special_cases": [],
    "status": "established",
@@ -9124,7 +9124,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The unit is Creature2 `value` (Equal) or is not (NotEqual); any other comparison fails. The client reads the id of the unit's creature record (0 for a player); `objectId` is unread.",
+   "meaning": "The unit is Creature2 `value` (Equal) or is not (NotEqual); any other comparison fails. The client reads the id of the unit's creature record (0 for a player); `objectId` is unread. The client's failure text says: 'Incorrect creature'.",
    "name": "IsCreature",
    "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
    "special_cases": [
@@ -9215,7 +9215,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The unit's current faction is `value` (Equal) or is not (NotEqual); any other comparison fails. The client asks the faction object at unit +0x118 (BaseFaction 250 asks the one at +0x110); `objectId` is unread. The gathering tools' damage rows name their node this way (the Faction2 children of 841 Harvesting Nodes; 29471-29474).",
+   "meaning": "The unit's current faction is `value` (Equal) or is not (NotEqual); any other comparison fails. The client asks the faction object at unit +0x118 (BaseFaction 250 asks the one at +0x110); `objectId` is unread. The gathering tools' damage rows name their node this way (the Faction2 children of 841 Harvesting Nodes; 29471-29474). The client's failure text says: 'Faction requirement not met'.",
    "name": "Faction",
    "special_cases": [],
    "status": "established",
@@ -9641,7 +9641,7 @@
      "statement": "The faction object's vfunc +0x20 answers the player's reputation amount with the faction (the server's Faction2 id => amount)"
     }
    ],
-   "meaning": "The unit's reputation with Faction2 `objectId` compared with `value` (a float) by any comparison; a faction it has no reputation with reads 0.",
+   "meaning": "The unit's reputation with Faction2 `objectId` compared with `value` (a float) by any comparison; a faction it has no reputation with reads 0. The client's failure text says: 'Reputation requirement not met'.",
    "name": "Reputation",
    "next_experiment": "Read the vtable of the player's faction object (unit +0x118) for slot +0x20.",
    "special_cases": [],
@@ -9738,7 +9738,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "How many of Item2 `objectId` the player holds (equipped and bags) compared with `value`, any comparison.",
+   "meaning": "How many of Item2 `objectId` the player holds (equipped and bags) compared with `value`, any comparison. The client's failure text says: 'You do not have the correct number of items'.",
    "name": "ItemQuantity",
    "special_cases": [],
    "status": "established",
@@ -9831,7 +9831,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The current path episode is `value`: Equal, or NotEqual not (all 33 conditions are Equal, objectId 0).",
+   "meaning": "The current path episode is `value`: Equal, or NotEqual not (all 33 conditions are Equal, objectId 0). The client's failure text says: 'You do not meet the player path episode requirement'.",
    "name": "PathEpisode",
    "next_experiment": "",
    "special_cases": [],
@@ -9873,7 +9873,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "Path mission `value` is under way (Equal) or not (NotEqual): known to the client and, for a Holdout its holdout running, for Assassinate to SWAT started; any other type counts once known. `objectId` is unread.",
+   "meaning": "Path mission `value` is under way (Equal) or not (NotEqual): known to the client and, for a Holdout its holdout running, for Assassinate to SWAT started; any other type counts once known. `objectId` is unread. The client's failure text says: 'You do not meet the player path mission requirement'.",
    "name": "PlayerPathMission",
    "special_cases": [],
    "status": "established",
@@ -10168,7 +10168,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "How many missions of path episode `objectId` (0: the current one) are complete, compared with `value` by any comparison.",
+   "meaning": "How many missions of path episode `objectId` (0: the current one) are complete, compared with `value` by any comparison. The client's failure text says: 'Path mission count is incorrect'.",
    "name": "PathMissionCount",
    "next_experiment": "",
    "special_cases": [],
@@ -10397,7 +10397,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "Path mission `value` is complete (Equal) or is not (NotEqual); a mission the client was not given is not complete. `objectId` is unread.",
+   "meaning": "Path mission `value` is complete (Equal) or is not (NotEqual); a mission the client was not given is not complete. `objectId` is unread. The client's failure text says: 'You do not meet the path mission requirement'.",
    "name": "PathMissionRequirement",
    "special_cases": [],
    "status": "established",
@@ -10495,7 +10495,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The challenge `objectId` is activated (Equal) or is not (NotEqual); `value` is unread. A challenge the client was never told about reads not activated.",
+   "meaning": "The challenge `objectId` is activated (Equal) or is not (NotEqual); `value` is unread. A challenge the client was never told about reads not activated. The client's failure text says: 'Challenge requirement not met'.",
    "name": "ChallengeRequirement",
    "special_cases": [],
    "status": "established",
@@ -10715,7 +10715,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The challenge `objectId` is unlocked (Equal) or is not (NotEqual); `value` is unread. A challenge the client was never told about reads locked.",
+   "meaning": "The challenge `objectId` is unlocked (Equal) or is not (NotEqual); `value` is unread. A challenge the client was never told about reads locked. The client's failure text says: 'The specified challenge is locked'.",
    "name": "ChallengeLocked",
    "special_cases": [],
    "status": "established",
@@ -11420,7 +11420,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The active path's level compared with `value`, any comparison.",
+   "meaning": "The active path's level compared with `value`, any comparison. The client's failure text says: 'Incorrect path level'.",
    "name": "PathLevel",
    "special_cases": [],
    "status": "established",
@@ -11543,7 +11543,7 @@
     }
    ],
    "hypotheses": [],
-   "meaning": "The non-player unit's checklist bit (its QuestChecklistIdx) is set in objective `value` of quest `objectId` in the player's log (Equal), or is not (NotEqual). The non-player unit is the unit itself or, when the unit is a player, the other unit; with none, Equal fails and NotEqual holds. Only checklist objectives (types 10, 13, 14, 18; 27 and 28 by their data) have bits.",
+   "meaning": "The non-player unit's checklist bit (its QuestChecklistIdx) is set in objective `value` of quest `objectId` in the player's log (Equal), or is not (NotEqual). The non-player unit is the unit itself or, when the unit is a player, the other unit; with none, Equal fails and NotEqual holds. Only checklist objectives (types 10, 13, 14, 18; 27 and 28 by their data) have bits. The client's failure text says: 'Quest objective requirements not met'.",
    "name": "QuestObjective6",
    "special_cases": [],
    "status": "established",

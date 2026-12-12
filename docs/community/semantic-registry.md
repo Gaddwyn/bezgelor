@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7797 of 10031 (78%) | 19 |
-| Prerequisites | 273 | 62 | 23 | 147 | 41 | 42948 of 49184 (87%) | 1 |
+| Prerequisites | 273 | 63 | 24 | 145 | 41 | 43006 of 49184 (87%) | 1 |
 | Spell effects | 151 | 15 | 40 | 17 | 79 | 123823 of 131010 (95%) | 13 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1291 of 3703 (35%) | 162 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -145,13 +145,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 62 | 23 | 147 | 41 | 273 |
+| prerequisiteTypeId values | 63 | 24 | 145 | 41 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **42948 of 49184** (87%);
-* conditions of established or probable values: **42186 of 42365** (100%);
+* all conditions: **43006 of 49184** (87%);
+* conditions of established or probable values: **42244 of 42423** (100%);
 * special cases: **3** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -207,13 +207,13 @@ Handled means our code has a generic route that could complete the condition; wh
 | 50 | Unknown50 | hypothesis | 450 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 51 | ItemQuantity | established | 119 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 52 | Path | established | 552 | 100% | `BezgelorWorld.Spell.Prerequisite` |
-| 53 | PathEpisode | hypothesis | 33 | 0% |  |
+| 53 | PathEpisode | established | 33 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 54 | PlayerPathMission | established | 256 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 55 | Unknown55 | unknown | 4 | 0% |  |
 | 56 | CCState | established | 124 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 59 | SpellStack | established | 909 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 60 | Spell60 | hypothesis | 126 | 100% |  |
-| 61 | PathMissionCount | hypothesis | 25 | 0% |  |
+| 61 | PathMissionCount | probable | 25 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.PlayerPaths.unit_view/1` |
 | 62 | ScanCreature | hypothesis | 4 | 0% |  |
 | 63 | Unknown63 | unknown | 4 | 0% |  |
 | 64 | Unknown64 | hypothesis | 107 | 100% | `BezgelorWorld.Spell.Prerequisite` |
@@ -405,7 +405,7 @@ Types in PrerequisiteType.tbl that no Prerequisite row uses (41) are in the regi
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex:365` | id list attribute `@checked_is_creature` | 36_882 | #864 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex:371` | id list attribute `@checked_is_creature` | 36_882 | #864 |
 
 Registered outside the linted files:
 
