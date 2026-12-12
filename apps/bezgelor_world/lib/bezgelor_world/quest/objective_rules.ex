@@ -1140,8 +1140,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         data == creature_id or in_group?.(data) or in_group?.(tg)
 
       {:kill, @virtual_collect} ->
+        # A unit that drops the item as loot (`looted?/1`) is left to the loot, as for the text units.
         in_group?.(tg) or virtual_text_names?(objective, creature_id) or
-          creature_id in virtual_collect_reference(objective).kill
+          (not looted?(objective) and creature_id in virtual_collect_reference(objective).kill)
 
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects. A step that says to
       # defeat its own unit counts that unit's kill (`defeat_step?/1`).
