@@ -4464,6 +4464,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Imprisoned Survivors stand 1.5 m from captured units (Skeech Scratcher 11910, Xenobite 15728, Xenobite Egg 12836)
   at their height, not on the 12 m ring round marker 8858, whose units players found inside the cave walls. Where:
   `tools/designed_spawns/generate.py` `TOP_UP_SPOTS`. Status: guess until checked in the client.
+- **Noxbane Prison Camp's fence panels are not topped up** (2026-12-13, GitHub #1780, report 2344; Leave No Man
+  Behind 4799, objective 6692 "Hack Fence Control Panels", count 10): the capture has six Fence Control Panels
+  (22429), one at each fence, with QuestChecklistIdx 0 to 5; the top-up to count put four more on the ring round
+  the marker, between the fences, panels that free no one. The objective is left out of the top-up
+  (`NO_TOP_UP`): a used panel counts again once its respawn period has passed, so the six cover the ten. Where:
+  `tools/designed_spawns/generate.py` `NO_TOP_UP`. Status: derived from the capture.
 - **Poxbrew Enclave prisoners** (The New Plague, 5618): the three captured Black Hoods Cages
   (Creature2 13276) already take the cure, but the capture has no occupants. Creature2 13284 is
   the Enclave Prisoner for this quest and shares animation prerequisite 8402 with its cage.

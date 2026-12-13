@@ -1653,6 +1653,15 @@ def main():
         ],
     }
 
+    # Activation objectives that are not topped up: the capture saw retail's whole set, which the respawn
+    # covers to the count. Objective -> why. Leave No Man Behind (4799), "Hack Fence Control Panels to free
+    # captive Exiles" (6692, count 10): the capture has six Fence Control Panels (22429) at the six fences of
+    # Noxbane Prison Camp, carrying QuestChecklistIdx 0 to 5; the four top-ups stood on the ring round the
+    # marker, between the fences, where a player found panels that free no one (GitHub #1780, report 2344).
+    NO_TOP_UP = {
+        6692: 'the capture has retail\'s six Fence Control Panels (QuestChecklistIdx 0-5), one per fence',
+    }
+
     # An activation top-up goes first to the objective's markers that hold the fewest of its
     # units (captured or placed), so no marker the client draws is left empty while another
     # gets a unit it does not need. Production report 829, Risky Riches (7005): "Dig beneath
@@ -1690,7 +1699,7 @@ def main():
                 if role not in ('activate', 'kill') or not ids:
                     continue
                 count = max(o.get('count', 1), 1)
-                if count <= 1:
+                if count <= 1 or o['ID'] in NO_TOP_UP:
                     continue
                 ids = [i for i in dict.fromkeys(ids) if i in creatures and i not in TRAINING_ROOM]
                 if not ids:
