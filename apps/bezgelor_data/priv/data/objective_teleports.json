@@ -1117,6 +1117,16 @@
    },
    "provenance": "derived",
    "derived": "Avra's Lair (WorldZone 1117, under Whitevale, world 51): its exit marker, WorldLocation2 20731, which is also a marker of the quest's 'Leave Black Hoods Secret Hideout' (15610, WorldLocation2 15954 at the same spot). The quest's next steps are there: 'Meet with Avra Darkos for debriefing in the Black Hoods Secret Hideout' (7655, WorldLocation2 15949, 158 m into the lair), and the captured 'Q5263 - The Emissary - Teleport to Thermock Hold / Snowfade Grounds / Locus Dawn' pads (44594-44596) are the way back. The prompt's spell is a client Yes/No (CSI) with a QuestAdvanceObjective of another quest and no teleport: the move was the retail server's (GitHub #2181)."
+  },
+  {
+   "objective": 15346,
+   "quest": 8598,
+   "label": "On Through the Light: 'Use the Eldan teleport platform to enter the Conduit' (the platform in Beta Sector, WorldLocation2 34954, to the Conduit in Gamma Sector)",
+   "to": {
+    "world_location": 40998
+   },
+   "provenance": "derived",
+   "derived": "the step's first map marker, WorldLocation2 40998, in Gamma Sector (WorldZone 4244), 136 m south of the platform; its second marker (34949) and the location its text links (34954) are the platform itself, in Beta Sector (4243). The step is an EnterArea (trigger 6602) done on the platform, so the player was credited there and stayed outside (GitHub #2608, report 3174). The generator's teleporter reading does not take the words 'teleport platform', so no rule saw the step."
   }
  ],
  "skipped": [

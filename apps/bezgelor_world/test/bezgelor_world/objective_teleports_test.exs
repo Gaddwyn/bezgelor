@@ -50,6 +50,19 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     assert dist(entry.to.position, {nest.position0, nest.position1, nest.position2}) < 1.0
   end
 
+  # GitHub #2608 (On Through the Light, 8598): the step "Use the Eldan teleport platform to enter the
+  # Conduit" (15346) is an EnterArea done on the platform in Beta Sector; the player was credited there and
+  # stayed outside. Its first marker, WorldLocation2 40998, is the Conduit in Gamma Sector.
+  test "the Eldan teleport platform of On Through the Light (15346) carries the player into the Conduit" do
+    assert [entry] = ObjectiveTeleports.completed(log([{8598, [0]}]), log([{8598, [1]}]))
+
+    assert entry.objective == 15_346
+    assert entry.to.world_id == 1061
+
+    {:ok, conduit} = BezgelorData.Store.get_world_location(40998)
+    assert dist(entry.to.position, {conduit.position0, conduit.position1, conduit.position2}) < 1.0
+  end
+
   test "an objective moves the player once: not again while it stays complete, not for other progress" do
     done = log([{5868, [1, 1, 0]}])
     assert ObjectiveTeleports.completed(done, log([{5868, [1, 1, 1]}])) == []
@@ -251,8 +264,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # way to the Keeper's Sanctuary (59643, quest 9068, bez-933). Plus the Sylvan Glade Spider Burrow into
     # Shadow Queen's Den and its way back (48214, 48215; report 2138). Plus the three Special Agent Boyds of The
     # Emissary into Avra's Lair (21688, 27100, 27101; GitHub #2181). Plus the XAS Research Cave's two transfer pods
-    # (22819, 22820; reports 2377, 2435).
-    assert length(entries) == 82
+    # (22819, 22820; reports 2377, 2435). Plus On Through the Light's Eldan teleport platform into the Conduit
+    # (objective 15346; GitHub #2608).
+    assert length(entries) == 83
     assert Enum.any?(entries, &(&1.creature == 33_186 and &1.quest == nil))
     assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     assert Enum.any?(entries, &(&1.creature == 37049 and &1.to.world_id == 990))
