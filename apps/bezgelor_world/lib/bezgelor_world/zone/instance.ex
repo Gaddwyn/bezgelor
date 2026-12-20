@@ -6794,11 +6794,20 @@ defmodule BezgelorWorld.Zone.Instance do
     }
   end
 
-  # A player's cast executed: its procs on casting, which name their spells (Spell.EsperProcs).
+  # A player's cast executed: its procs on casting, which name their spells (Spell.EsperProcs), and
+  # after a dash its procs on dashing (trigger 124, Spell.Procs: the Spellslinger's Reorient), fired
+  # once the dash itself has gone off so their spells are not refused as a second cast.
   defp cast_procs(state, guid, spell4_id) do
     source = %{spell4_id: spell4_id, root_spell4_id: spell4_id}
-    fire_player_procs(state, guid, :spell_cast, guid, source: source)
+    state = fire_player_procs(state, guid, :spell_cast, guid, source: source)
+
+    if dash_spell?(spell4_id),
+      do: fire_player_procs(state, guid, :dashed, nil),
+      else: state
   end
+
+  defp dash_spell?(spell4_id),
+    do: Enum.any?(1..4, &(Mobility.dash_spell(&1) == {:ok, spell4_id}))
 
   # A stack of Psi Charge landed on its Esper: its proc is due (Spell.EsperProcs).
   defp psi_charge_landed(state, caster, target, aura) do

@@ -51,6 +51,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 51 | the holder avoided (deflected) an attack | Nano Skin: Evasive's "Deflect Addition" (87860) |
   | 145 | the holder landed a critical hit or heal | the item specials that act "on critical" (Probing Strike, Pyropulse, Staggering, Vampirism; their tooltips count critical heals); the Warrior's "On Start" 46707 gives Breaching Strikes' Fluff 54378, which its cast needs. Direct hits and heals, with a separate periodic listener for The Power! (row 208461, Telekinetic Storm group 607) |
   | 249 | an attack on the holder glanced (target 12: the attacker) | the tooltips: Feedback and Atomic Spear are "Usable after Glancing an attack" (369389, 231502; lit by the On Start rows), Plasma Wall's "Glancing an attack deals ... damage to the attacker" (311216). Direct hits only. `config :bezgelor_world, :glance_procs, false` fires none |
+  | 124 | the holder dashed (fired when the dash spell goes off, `Zone.Instance`; the verified rows only) | the Spellslinger AMP Reorient (57067, row 136032): "Dashing restores 33% Endurance, and grants an immunity to Daze", casting 57070 (Daze removed, +165 Endurance, a 2 s marker). The other 60 rows (item specials such as Dasher and Hustle, other classes' utility AMPs) are left unread |
   | 217 / 218 | the holder entered / left stealth | Nano Skin stances' "Stealth Buff" / "Remove Stealth Buff" |
   | 87 | a vital of the holder changed (fired for a VitalModifier's change, `Zone.Instance`) | the 31 rows read a resource in their condition: Augmented Blade's and Power Link's "Spell Remove" when Kinetic Energy is below 250 (Prerequisite 37374, GitHub #2142), Kinetic Fury's, Kinetic Buffer's and Full Defense's buffs and removals at 500 and 750 Kinetic Energy, the Medic's Emission cost by Actuators, the Engineer item sets' buff at 25 Volatility |
   | 11 / 214 | the holder moved / stood still again (fired for the Esper's Tactician only, `Spell.EsperProcs`) | Tactician (57745): trigger 11 force-removes its buff "while standing still" (text 500957), trigger 214 casts the "Standing still for 1s" proxy again (text 500944); "Remove if moving" rows (31317) carry trigger 11 |
@@ -118,6 +119,7 @@ defmodule BezgelorWorld.Spell.Procs do
   @resource_gained 95
   @moved 11
   @stopped 214
+  @dashed 124
 
   # Esper events (Spell.EsperProcs) are limited to the named proc spells.
   # The paid Actuator event reuses trigger 10 but has its own exact-row gate.
@@ -157,6 +159,9 @@ defmodule BezgelorWorld.Spell.Procs do
   # Dual Shock readiness and the Medic's Armor Coating AMP use the direct Multi-Heal event.
   @multi_heal_rows [141_665, 141_551]
 
+  # The verified listeners of a dash: the Spellslinger AMP Reorient.
+  @dashed_rows [136_032]
+
   # Only verified automatic shutoffs listen for this event.
   @vital_changed_rows [210_339, 210_455, 210_642]
 
@@ -189,7 +194,8 @@ defmodule BezgelorWorld.Spell.Procs do
       crit_landed: @crit_landed,
       resource_gained: @resource_gained,
       moved: @moved,
-      stopped: @stopped
+      stopped: @stopped,
+      dashed: @dashed
     }
 
   @doc "Does the unit have a verified vital-change listener?"
@@ -351,6 +357,7 @@ defmodule BezgelorWorld.Spell.Procs do
   defp enabled?(%{spell4_id: @medic_start} = aura, @dealt_damage), do: gamma_rays_refund?(aura)
 
   defp enabled?(aura, @vital_changed), do: Map.get(aura, :effect_id) in @vital_changed_rows
+  defp enabled?(aura, @dashed), do: Map.get(aura, :effect_id) in @dashed_rows
   defp enabled?(aura, id), do: id in Map.get(@only_triggers, Map.get(aura, :spell4_id), [id])
 
   # Group 622 on the refund row contains only Tier 8 Gamma Rays and its two lines.
