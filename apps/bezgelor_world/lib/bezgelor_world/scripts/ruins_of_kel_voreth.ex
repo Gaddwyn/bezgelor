@@ -16,8 +16,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       19203 is this event's objective 1695 Active (GitHub #1948);
     * the doors (`doors` of the instance data): the Act 2 gate, bound to the
       map's door prop it stands for (`active_prop_id`), opens when Grond is
-      down, the Drokk door closes behind the group while Drokk is engaged, the
-      forcefield after Drokk opens when he is down;
+      down, the Drokk door closes behind the group while Drokk is engaged, once
+      every living player is past it (#2456), the forcefield after Drokk opens when
+      he is down;
     * Grond's **Bone Cages**: eight cages stand in the arena while he is
       engaged; a player or a flea within 2.5 m of a cage is clamped (Bone Clamp
       40784: stun 3.5 s) and the cage is spent for 25 s. After the veteran
@@ -100,6 +101,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       enraged: false,
       spent: MapSet.new(),
       drokk: false,
+      drokk_door_shut: false,
       defenses_down: false
     }
 
@@ -141,16 +143,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp signal("grond_enrage", _boss, state, _ctx), do: {[], %{state | enraged: true}}
 
-  defp signal("boss_engaged", "drokk", state, ctx) do
-    mechanic(ctx, "drokk_door_closed", "drokk")
-    {[door(34_155, :close)], %{state | drokk: true}}
-  end
+  defp signal("boss_engaged", "drokk", state, ctx), do: drokk_door(%{state | drokk: true}, ctx)
 
   defp signal("boss_reset", "drokk", state, _ctx),
-    do: {[door(34_155, :open)], %{state | drokk: false}}
+    do: {[door(34_155, :open)], %{state | drokk: false, drokk_door_shut: false}}
 
   defp signal("boss_down", "drokk", state, _ctx),
-    do: {[door(34_155, :open), door(54_221, :open)], %{state | drokk: false}}
+    do: {[door(34_155, :open), door(54_221, :open)], %{state | drokk: false, drokk_door_shut: false}}
 
   defp signal("trogun_stack", _boss, state, ctx), do: fail(state, @trogun_man, "primal fire reached Trogun", ctx)
 
@@ -186,7 +185,62 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   def on_timer(:blast_gone, _data, _ctx), do: [{:despawn, {:spawned, :blast}}]
+
+  def on_timer(:drokk_door, _data, ctx) do
+    state = state(ctx)
+    if state.drokk and not state.drokk_door_shut, do: drokk_door(state, ctx), else: :ok
+  end
+
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # -- the Drokk door ---------------------------------------------------------------------------------
+
+  # The door closes behind the group once Drokk is engaged (no retreat), but only when every living player is
+  # past it: Drokk stands 121 m beyond the door, and a pull from the far end of his room or a player running
+  # ahead engaged him with the rest of the group still outside, shut out of the fight for good (GitHub #2456).
+  # Until then it is checked every second. Designed: "past the door" is nearer Drokk's spawn than the door is,
+  # by @drokk_door_margin (the room's geometry is not in the data).
+  @drokk_door_check_ms 1_000
+  @drokk_door_margin 3.0
+
+  defp drokk_door(state, ctx) do
+    if everyone_past_drokk_door?(ctx) do
+      mechanic(ctx, "drokk_door_closed", "drokk")
+      {[door(34_155, :close)], %{state | drokk_door_shut: true}}
+    else
+      {[{:timer, :drokk_door, @drokk_door_check_ms}], state}
+    end
+  end
+
+  @doc "Whether every living player of the zone is past the Drokk door (nearer Drokk than the door is)."
+  def everyone_past_drokk_door?(ctx) do
+    case {drokk_door_at(), drokk_at()} do
+      {{_, _, _} = door, {_, _, _} = drokk} ->
+        reach = Context.distance(door, drokk) - @drokk_door_margin
+
+        ctx
+        |> Context.players()
+        |> Enum.filter(& &1.alive?)
+        |> Enum.all?(&(Context.distance(&1.position, drokk) < reach))
+
+      _ ->
+        true
+    end
+  end
+
+  defp drokk_door_at do
+    case Enum.find(doors(), &(&1["creature_id"] == 34_155)) do
+      %{"position" => [x, y, z]} -> {x / 1, y / 1, z / 1}
+      _ -> nil
+    end
+  end
+
+  defp drokk_at do
+    case Enum.find(Instances.spawns(Instances.for_world(1336), :normal), &(&1.id == "kv-drokk")) do
+      %{position: {_, _, _} = position} -> position
+      _ -> nil
+    end
+  end
 
   # -- challenges ----------------------------------------------------------------------------
 

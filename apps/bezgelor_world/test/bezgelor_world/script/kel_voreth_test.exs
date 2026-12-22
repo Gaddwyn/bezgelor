@@ -416,6 +416,29 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> Enum.count(actions(zone), &match?({_, {:cast, {:spawned, _}, 44_304, _}}, &1)) >= 4 end, 9_000)
     end
 
+    # GitHub #2456: a touch of Afflicted Soil (44303, a 9 s field pulsing every 0.5 s) kept its ticks on a player
+    # however far they ran, refreshed by every pulse, until they died.
+    test "Afflicted Soil hurts whoever stands in it, and stops when they step out" do
+      spec = spec(@gurka, abilities: ["Afflicted Soil"], first: 150, every: 600_000)
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [@gurka], Encounter, spec}], instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []})
+      # (the cross is 17 circles of 4 m: one under Gurka, four arms of four along the diagonals)
+      a = join(zone, id: 7_701, position: {2.0, 0.0, 0.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@gurka, {0.0, 0.0, 0.0}, 25}})
+      guid = eventually(fn -> with [c | _] <- creatures_of(zone, @gurka, {0.0, 0.0, 0.0}, 5.0), do: c.entity.guid end, 3_000)
+      {:ok, :damaged, _} = damage(zone, guid, a, 1)
+
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, _, 44_303, _}}, &1)) end, 4_000), "no Afflicted Soil"
+      assert eventually(fn -> player_health(zone, a) < @sturdy end, 6_000), "the field did not hurt"
+
+      # A step out of the field, between the cross's arms (10 m from Gurka, 7 m from the nearest arm circle): the
+      # ticks stop.
+      Instance.player_moved(zone, a, {10.0, 0.0, 0.0}, {0.0, 0.0, 0.0})
+      Process.sleep(1_000)
+      after_leaving = player_health(zone, a)
+      Process.sleep(2_500)
+      assert player_health(zone, a) == after_leaving, "the field kept hurting a player who left it"
+    end
+
     test "normal interrupt armor 2, veteran 4; veteran Blinding Dark only below 30%" do
       assert spec_for(@gurka).interrupt_armor == 2 and spec_for(33_050).interrupt_armor == 4
       vet = spec_for(33_050)
@@ -777,6 +800,31 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert points >= 1500 + 2500 and medal in 0..3
     end
 
+    # GitHub #2456: the door shut as Drokk was engaged, with the group still outside his room.
+    test "the Drokk door waits for every living player to be past it before it closes" do
+      zone = dungeon_zone()
+      inside = {590.0, -882.84, 970.0}
+      outside = {470.0, -872.74, 925.0}
+      a = join(zone, id: 7_701, position: inside)
+      b = join(zone, id: 7_702, position: outside)
+      assert eventually(fn -> public_events(zone)[161] end, 3_000)
+      closed? = fn -> Enum.any?(actions(zone), &match?({_, {:door, {:spawned, {:door, 34_155}}, :close}}, &1)) end
+
+      Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "drokk"}})
+      Process.sleep(1_500)
+      refute closed?.(), "the door shut with a player outside"
+
+      # The second player walks in: it closes at the next check.
+      Instance.player_moved(zone, b, inside, {0.0, 0.0, 0.0})
+      assert eventually(closed?, 3_000), "the door stayed open with everyone in"
+      _ = a
+
+      # A reset opens it.
+      Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "drokk"}})
+      assert eventually(fn -> Enum.count(actions(zone), &match?({_, {:door, {:spawned, {:door, 34_155}}, :open}}, &1)) >= 2 end, 2_000)
+      assert script_errors(zone) == []
+    end
+
     test "Trogun's essence on the boss, a hit by the exo-lab defenses and by Homing Barrage lose their challenges" do
       zone = dungeon_zone()
       player = join(zone, position: {0.0, 0.0, 0.0})
@@ -785,9 +833,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, "trogun_stack", nil})
       assert eventually(fn -> lost?(zone, 977) end, 3_000)
 
-      # Drokk engaged: the door behind the group closes; Homing Barrage (a hazard creature's hit) loses 976
+      # Drokk engaged with the player in his room: the door behind the group closes; Homing Barrage (a hazard
+      # creature's hit) loses 976
+      Instance.player_moved(zone, player, {590.0, -882.84, 970.0}, {0.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "drokk"}})
       assert_action(zone, {:door, {:spawned, {:door, 34_155}}, :close})
+      Instance.player_moved(zone, player, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {5.0, 0.0, 0.0}, 25}})
       hazard = eventually(fn -> with [c | _] <- creatures_of(zone, 56_572, {5.0, 0.0, 0.0}, 3.0), do: c.entity.guid end, 3_000)
       refute lost?(zone, 976)

@@ -1886,7 +1886,16 @@ defmodule BezgelorWorld.Spell.Caster do
           # to the target goes there when the target has left them (`SupportEffects`, ForcedMove).
           target_position: if(Map.get(unit, :type) == :creature, do: followed || Map.get(cast, :target_position)),
           # (a held cast: `held_area_proxy/3`)
-          held: repeats?(cast)
+          held: repeats?(cast),
+          # A creature's field: the execution's hit areas, which its periodic damage holds its targets to
+          # (`field_row/2`, GitHub #2456)
+          field_areas:
+            if(Map.get(unit, :type) == :creature,
+              do:
+                telegraphs
+                |> TelegraphRows.without_proxy_lanes(spell4.id, step.phase)
+                |> TelegraphRows.hit_areas(step.phase)
+            )
         }
 
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
@@ -4705,9 +4714,33 @@ defmodule BezgelorWorld.Spell.Caster do
     if Map.get(effect, :effectType) in [@effect_damage, @effect_transference] and
          (Map.get(effect, :tickTime) || 0) > 0 and
          (Map.get(spell4, :duration) || 0) < @endless_duration,
-       do: AuraEffects.bounded(effect, spell4),
+       do: effect |> AuraEffects.bounded(spell4) |> field_row(effect),
        else: effect
   end
+
+  # A row that `AuraEffects.bounded/2` made last its spell (no durationTime of its own, flag 0x2) and that
+  # takes the spell's telegraph targets is a field's: a creature's such field (Darkwitch Gurka's Afflicted Soil
+  # 44303, a 9 s field pulsing every 0.5 s) deals its ticks only while the target stands in it, and a target
+  # that has left it loses the effect (`periodic_tick/3`). Without that a touch of the field put its whole
+  # duration of ticks on a player, refreshed by every pulse, however far they ran (GitHub #2456). Designed:
+  # the general rule, a field that takes its targets anew at every tick, is #2304; player fields keep their
+  # behaviour until it is settled there.
+  defp field_row(bounded, effect) do
+    if (Map.get(effect, :durationTime) || 0) == 0 and (Map.get(bounded, :durationTime) || 0) > 0 and
+         Bitwise.band(Map.get(effect, :targetFlags) || 0, @target_telegraph) != 0,
+       do: Map.put(bounded, :field, true),
+       else: bounded
+  end
+
+  # A creature's field row (`field_row/2`) holds its target to the execution's hit areas.
+  defp with_field(periodic, %{field: true}, %{type: :creature}, opts) do
+    case Keyword.get(opts, :field_areas) do
+      [_ | _] = areas -> Map.put(periodic, :field, areas)
+      _ -> periodic
+    end
+  end
+
+  defp with_field(periodic, _effect, _caster_unit, _opts), do: periodic
 
   # A periodic Proxy row aimed at the units in the spell's telegraphs, lasting the spell (flag 0x2), of a spell of
   # endless duration: each execution proxies its spell (dataBits01) once at every unit then in the telegraphs, like
@@ -4916,7 +4949,11 @@ defmodule BezgelorWorld.Spell.Caster do
         lethal_stealth_crit: lethal_stealth_crit?(params, spell4)
       ] ++
         if(random, do: [random: random], else: []) ++
-        if(Map.get(params, :target_position), do: [target_position: params.target_position], else: [])
+        if(Map.get(params, :target_position), do: [target_position: params.target_position], else: []) ++
+        case Map.get(params, :field_areas) do
+          [_ | _] = areas -> [field_areas: areas]
+          _ -> []
+        end
 
     support_effects = SupportEffects.types()
     flags = Map.get(effect, :targetFlags, 0)
@@ -5911,13 +5948,15 @@ defmodule BezgelorWorld.Spell.Caster do
         cc_state: nil,
         caster_guid: caster_unit.guid,
         duration: effect.durationTime,
-        periodic: %{
-          effect: effect,
-          spell4: spell4,
-          caster: attacker(BezgelorWorld.Spell.Unit.storable(caster_unit)),
-          tick_ms: effect.tickTime,
-          root_spell4_id: Keyword.get(opts, :root_spell4_id, 0)
-        }
+        periodic:
+          %{
+            effect: effect,
+            spell4: spell4,
+            caster: attacker(BezgelorWorld.Spell.Unit.storable(caster_unit)),
+            tick_ms: effect.tickTime,
+            root_spell4_id: Keyword.get(opts, :root_spell4_id, 0)
+          }
+          |> with_field(effect, caster_unit, opts)
       }
 
       {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
@@ -6994,6 +7033,18 @@ defmodule BezgelorWorld.Spell.Caster do
     else
       []
     end
+  end
+
+  # A field's tick (`with_field/4`) on a target that has left the field: no damage, and the effect ends.
+  def periodic_tick(
+        %{periodic: %{field: [_ | _] = areas} = p} = aura,
+        %{position: {_, _, _} = position} = victim,
+        opts
+      )
+      when not is_map_key(p, :kind) do
+    if Enum.any?(areas, &Telegraph.inside?(&1, position, Map.get(victim, :hit_radius, 1.0))),
+      do: periodic_tick(%{aura | periodic: Map.delete(p, :field)}, victim, opts),
+      else: [{:remove_auras, victim.guid, {:effect_unique_id, aura.effect_unique_id}, :removed, []}]
   end
 
   def periodic_tick(%{periodic: p} = aura, victim, opts) do
