@@ -7256,7 +7256,7 @@
         "normal": 40989,
         "veteran": 63295
        },
-       "first_ms": 14000,
+       "first_ms": 19000,
        "every_ms": 38000,
        "jitter_ms": 2000,
        "target": "self",
@@ -7279,7 +7279,7 @@
          }
         }
        ],
-       "basis": "derived (spell: summon c32664) / guess (three totems in the frenzy, cadence); Spell4 40989 and 63295",
+       "basis": "derived (spell: summon c32664) / guess (three totems in the frenzy, cadence); Spell4 40989 and 63295. First cast 19 s into the frenzy on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: totems at 1:49); the cadence stays a guess.",
        "provenance": "guess"
       },
       {
@@ -7338,14 +7338,14 @@
       {
        "name": "Devour Flesh",
        "spell4_id": 41010,
-       "first_ms": 13000,
+       "first_ms": 8000,
        "every_ms": 18000,
        "jitter_ms": 1500,
        "target": "self",
        "phases": [
         2
        ],
-       "basis": "derived (spell: heals, +10% damage dealt per piece) / reference (he eats meat unless the players do) / guess (cadence); Spell4 41010 \"e321 - Tugga - Devour Flesh - Base\"; the module casts it only when a piece of meat is on the floor, removes the piece and tells the map script (challenge 941)",
+       "basis": "derived (spell: heals, +10% damage dealt per piece) / reference (he eats meat unless the players do) / guess (cadence); Spell4 41010 \"e321 - Tugga - Devour Flesh - Base\"; the module casts it only when a piece of meat is on the floor, removes the piece and tells the map script (challenge 941). First cast 8 s into the frenzy on normal (a 2015 run, https://www.youtube.com/watch?v=TeImta1Dn2s: the frenzy and the meat at 1:30, Devour Flesh 1:38, timed by a player); the cadence stays a guess.",
        "provenance": "guess"
       }
      ]
@@ -10807,7 +10807,7 @@
       {
        "id": "L1",
        "health_below": 100,
-       "basis": "Laser phase 1: he leaves, the Terraformer fires Molten Torrent crosses 30 s, one every 2.0 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "basis": "Laser phase 1: he leaves, the Terraformer fires Molten Torrent crosses 30 s, one every 2.0 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). A 2015 normal run agrees (https://www.youtube.com/watch?v=TeImta1Dn2s): the pull at 9:59, and his line for the end of a laser phase (\"Don't know how ye got away from that...\", text 562340) at 10:31, about 30 s later.",
        "on_enter": [
         {
          "flags": {
@@ -10839,7 +10839,7 @@
       {
        "id": "L2",
        "health_below": 75,
-       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 2: he leaves, the Terraformer fires Molten Torrent crosses 24 s, one every 1.6 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 2: he leaves, the Terraformer fires Molten Torrent crosses 24 s, one every 1.6 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). The same run (https://www.youtube.com/watch?v=TeImta1Dn2s), timed by a player: the second laser phase 11:14-11:38, 24 s; his end-of-lasers line at 11:40.",
        "on_enter": [
         {
          "flags": {
@@ -10871,7 +10871,7 @@
       {
        "id": "L3",
        "health_below": 45,
-       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 3: he leaves, the Terraformer fires Molten Torrent crosses 20 s, one every 1.2 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 3: he leaves, the Terraformer fires Molten Torrent crosses 20 s, one every 1.2 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). The same run (https://www.youtube.com/watch?v=TeImta1Dn2s): his end-of-lasers line at 12:33 for the third.",
        "on_enter": [
         {
          "flags": {
