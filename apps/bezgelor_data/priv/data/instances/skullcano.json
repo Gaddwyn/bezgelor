@@ -7208,14 +7208,14 @@
         "veteran": 63344
        },
        "first_ms": 9000,
-       "every_ms": 26000,
+       "every_ms": 15000,
        "jitter_ms": 2000,
        "target": "self",
        "phases": [
         1,
         2
        ],
-       "basis": "derived (spell: thirteen 3 m circles around him, 2 s cast + 2.5 s channel; veteran 63344: 4.5 m) / guess (cadence); Spell4 41016 and 63344 \"e321 - Tugga - Molten Rain - Base\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "basis": "derived (spell: thirteen 3 m circles around him, 2 s cast + 2.5 s channel; veteran 63344: 4.5 m) / guess (cadence); Spell4 41016 and 63344 \"e321 - Tugga - Molten Rain - Base\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano. Casts start 1:18, 1:41, 1:56, 2:10 and 2:25 with the pull at 1:08 and the frenzy at 1:30: about 15 s apart once he is in the frenzy (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       },
       {
@@ -7257,7 +7257,7 @@
         "veteran": 63295
        },
        "first_ms": 19000,
-       "every_ms": 38000,
+       "every_ms": 29000,
        "jitter_ms": 2000,
        "target": "self",
        "phases": [
@@ -7279,7 +7279,7 @@
          }
         }
        ],
-       "basis": "derived (spell: summon c32664) / guess (three totems in the frenzy, cadence); Spell4 40989 and 63295. First cast 19 s into the frenzy on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: totems at 1:49); the cadence stays a guess.",
+       "basis": "derived (spell: summon c32664) / guess (three totems in the frenzy, cadence); Spell4 40989 and 63295. First cast 19 s into the frenzy on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: totems at 1:49); the cadence stays a guess. Casts start 1:49 and 2:18, 29 s apart (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       },
       {
@@ -7338,14 +7338,14 @@
       {
        "name": "Devour Flesh",
        "spell4_id": 41010,
-       "first_ms": 8000,
+       "first_ms": 3000,
        "every_ms": 18000,
        "jitter_ms": 1500,
        "target": "self",
        "phases": [
         2
        ],
-       "basis": "derived (spell: heals, +10% damage dealt per piece) / reference (he eats meat unless the players do) / guess (cadence); Spell4 41010 \"e321 - Tugga - Devour Flesh - Base\"; the module casts it only when a piece of meat is on the floor, removes the piece and tells the map script (challenge 941). First cast 8 s into the frenzy on normal (a 2015 run, https://www.youtube.com/watch?v=TeImta1Dn2s: the frenzy and the meat at 1:30, Devour Flesh 1:38, timed by a player); the cadence stays a guess.",
+       "basis": "derived (spell: heals, +10% damage dealt per piece) / reference (he eats meat unless the players do) / guess (cadence); Spell4 41010 \"e321 - Tugga - Devour Flesh - Base\"; the module casts it only when a piece of meat is on the floor, removes the piece and tells the map script (challenge 941). First cast 8 s into the frenzy on normal (a 2015 run, https://www.youtube.com/watch?v=TeImta1Dn2s: the frenzy and the meat at 1:30, Devour Flesh 1:38, timed by a player); the cadence stays a guess. The cast bar shows the first one starting at 1:33, 3 s into the frenzy, then 1:38, 2:32, 2:35 and 2:40: he eats when meat is down, so the cadence stays a guess (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       }
      ]
@@ -8126,7 +8126,7 @@
         "normal": 36324,
         "veteran": 70631
        },
-       "first_ms": 30000,
+       "first_ms": 14000,
        "every_ms": 44000,
        "jitter_ms": 2000,
        "target": "self",
@@ -8138,7 +8138,7 @@
          "yell": 363719
         }
        ],
-       "basis": "derived (spell: +20% damage dealt per cast, veteran 70631: +35%) / reference (stacking soft enrage) / guess (cadence); Spell4 36324 and 70631 \"e322 - Thunderfoot - Enraging Fury (N/V)\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "basis": "derived (spell: +20% damage dealt per cast, veteran 70631: +35%) / reference (stacking soft enrage) / guess (cadence); Spell4 36324 and 70631 \"e322 - Thunderfoot - Enraging Fury (N/V)\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano. The first cast starts at 3:56, 14 s after the pull at 3:42; the next at 5:06 (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       },
       {
@@ -9341,14 +9341,14 @@
        "name": "Hookshot",
        "spell4_id": 31283,
        "first_ms": 52000,
-       "every_ms": 32000,
+       "every_ms": 16500,
        "jitter_ms": 2000,
        "target": "random_player",
        "phases": [
         1,
         2
        ],
-       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled. First cast 52 s after the pull on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: pull 5:42, Hookshot 6:34); the cadence stays a guess.",
+       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled. First cast 52 s after the pull on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: pull 5:42, Hookshot 6:34); the cadence stays a guess. Casts start 6:35, 6:52, 7:58, 8:15 and 9:14: 16.6 s apart, with none while he channels Ink Shield (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       },
       {
@@ -9461,7 +9461,7 @@
        "name": "Ink Shield",
        "spell4_id": 41872,
        "first_ms": 3000,
-       "every_ms": 95000,
+       "every_ms": 76000,
        "jitter_ms": 0,
        "target": "self",
        "phases": [
@@ -9486,7 +9486,7 @@
          }
         }
        ],
-       "basis": "derived (spell: \"Ink Shield - Dance 2\", chan 45 s) / reference (below 70%; the Squirgs grow and explode) / guess (that he is untouchable until the Squirgs are dead, 45 s at most; 95 s apart); Spell4 41872, 41503 \"e323 - Bosun Octog - Ink Shield - Damage Reduction Proxy\" (an aura a script cannot take off a creature, so the module makes him invulnerable instead), 83307 \"Ink Shield End\"; the Squirgs (Creature2 38426 / 56952, three, four on veteran) come with the cast and the shield breaks when the last is dead (Scripts.Skullcano.Octog)",
+       "basis": "derived (spell: \"Ink Shield - Dance 2\", chan 45 s) / reference (below 70%; the Squirgs grow and explode) / guess (that he is untouchable until the Squirgs are dead, 45 s at most; 95 s apart); Spell4 41872, 41503 \"e323 - Bosun Octog - Ink Shield - Damage Reduction Proxy\" (an aura a script cannot take off a creature, so the module makes him invulnerable instead), 83307 \"Ink Shield End\"; the Squirgs (Creature2 38426 / 56952, three, four on veteran) come with the cast and the shield breaks when the last is dead (Scripts.Skullcano.Octog). The cast bar shows a 45 s channel starting at 7:04 and again at 8:20, 76 s apart (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       },
       {
@@ -11052,15 +11052,15 @@
       {
        "name": "Vicious Barrage",
        "spell4_id": 38465,
-       "first_ms": 22000,
-       "every_ms": 38000,
+       "first_ms": 10500,
+       "every_ms": 26500,
        "jitter_ms": 2000,
        "target": "self",
        "phases": [
         "B2",
         "B3"
        ],
-       "basis": "derived (spell: a rotating X of 40 m cones, 7 s channel) / reference (after the second laser phase; interrupt) / guess (cadence); Spell4 38465 / 38461 \"e324 - Mordechai - Vicious Barrage\"",
+       "basis": "derived (spell: a rotating X of 40 m cones, 7 s channel) / reference (after the second laser phase; interrupt) / guess (cadence); Spell4 38465 / 38461 \"e324 - Mordechai - Vicious Barrage\". Casts start 11:49, 12:43, 13:10 and 13:36 (an 8 s channel), with the lasers ending at 11:38 and 12:33: about 11 s into a boss phase, then 26-27 s apart (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
        "provenance": "guess"
       },
       {
