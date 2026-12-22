@@ -8095,7 +8095,7 @@
       {
        "name": "Thunder Pound",
        "spell4_id": 36341,
-       "first_ms": 8000,
+       "first_ms": 18000,
        "every_ms": 17000,
        "jitter_ms": 1500,
        "target": "target",
@@ -8103,13 +8103,13 @@
         1,
         2
        ],
-       "basis": "derived (spell: two 8 m circles in front, 1.5 s cast, phys 3 / 4, then Seismic Tremor 36437) / reference (dodge it, then jump) / guess (cadence); Spell4 36341 \"Primary Grow Shroom\"; the module reads a destroyed mushroom when it lands",
+       "basis": "derived (spell: two 8 m circles in front, 1.5 s cast, phys 3 / 4, then Seismic Tremor 36437) / reference (dodge it, then jump) / guess (cadence); Spell4 36341 \"Primary Grow Shroom\"; the module reads a destroyed mushroom when it lands. First cast 18 s after the pull on normal (a 2015 run, https://www.youtube.com/watch?v=TeImta1Dn2s: pull 3:42, Thunder Pound 4:00, timed by a player); the cadence stays a guess.",
        "provenance": "guess"
       },
       {
        "name": "Pulverize",
        "spell4_id": 36283,
-       "first_ms": 17000,
+       "first_ms": 63000,
        "every_ms": 30000,
        "jitter_ms": 2000,
        "target": "random_player",
@@ -8117,7 +8117,7 @@
         1,
         2
        ],
-       "basis": "derived (spell: 15 m circle he leaps into, 1.5 s cast, then Seismic Tremor 36437) / reference (get out and jump) / guess (cadence); Spell4 36283 \"e322 - Thunderfoot - Pulverize - Base N\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "basis": "derived (spell: 15 m circle he leaps into, 1.5 s cast, then Seismic Tremor 36437) / reference (get out and jump) / guess (cadence); Spell4 36283 \"e322 - Thunderfoot - Pulverize - Base N\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano. First cast 63 s after the pull on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: Pulverize 4:45); the cadence stays a guess.",
        "provenance": "guess"
       },
       {
@@ -9340,7 +9340,7 @@
       {
        "name": "Hookshot",
        "spell4_id": 31283,
-       "first_ms": 12000,
+       "first_ms": 52000,
        "every_ms": 32000,
        "jitter_ms": 2000,
        "target": "random_player",
@@ -9348,7 +9348,7 @@
         1,
         2
        ],
-       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled",
+       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled. First cast 52 s after the pull on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: pull 5:42, Hookshot 6:34); the cadence stays a guess.",
        "provenance": "guess"
       },
       {
