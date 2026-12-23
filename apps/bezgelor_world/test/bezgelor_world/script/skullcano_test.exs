@@ -131,6 +131,12 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert ability(@tugga, "Molten Rain").spell4_id == 41_016 and ability(@tugga_vet, "Molten Rain").spell4_id == 63_344
       assert ability(@thunderfoot, "Enraging Fury", [1]).spell4_id == 36_324 and ability(@thunderfoot_vet, "Enraging Fury", [1]).spell4_id == 70_631
 
+      # a veteran run: the second half opens with Enraging Fury at once and Pulverize 4 s in; Octog's veteran Hookshot every 51.5 s
+      assert ability(@thunderfoot_vet, "Enraging Fury", [2]).first_ms == 500 and ability(@thunderfoot, "Enraging Fury", [2]).first_ms == 18_000
+      assert ability(@thunderfoot_vet, "Pulverize", [2]).first_ms == 4_000 and ability(@thunderfoot, "Pulverize", [2]).first_ms == 25_000
+      assert ability(@thunderfoot_vet, "Pulverize", [1]).first_ms == 25_000
+      assert ability(@octog_vet, "Hookshot").every_ms == 51_500 and ability(@octog, "Hookshot").every_ms == 16_500
+
       # normal: a new mushroom keeps coming; veteran: none (reference); veteran only: Moodies, Fatal Shot, Chain Scab Stabs
       assert "Summon Mushroom" in names(spec_for(@thunderfoot)) and "Summon Mushroom" not in names(spec_for(@thunderfoot_vet))
       assert "Summon Moodie" in names(spec_for(@thunderfoot_vet)) and "Summon Moodie" not in names(spec_for(@thunderfoot))

@@ -8120,10 +8120,28 @@
        "jitter_ms": 2000,
        "target": "random_player",
        "phases": [
-        1,
-        2
+        1
        ],
        "basis": "derived (spell: 15 m circle he leaps into, 1.5 s cast, then Seismic Tremor 36437) / reference (get out and jump) / guess (cadence); Spell4 36283 \"e322 - Thunderfoot - Pulverize - Base N\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano. First cast 25 s after the pull on normal, then every 32.5 s; veteran keeps the guess. He runs one rotation: Enraging Fury, Thunder Pound 4 s later, Pulverize 7.3 s after that; normal: Enraging Fury 3:55.6, 4:28.0, 5:06.1, Thunder Pound 3:59.6, 4:32.0, Pulverize 4:06.9, 4:39.3 (and 4:44.4), read from the cast bar every 0.5 s in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s; pull 3:42); veteran (https://www.youtube.com/watch?v=4uknMIj9cjM): Enraging Fury 0:26.0, 1:07.5, Thunder Pound 0:29.7, 1:11.5, Pulverize 1:18.8 (41.5 s apart).",
+       "provenance": "guess"
+      },
+      {
+       "name": "Pulverize",
+       "spell4_id": 36283,
+       "first_ms": {
+        "normal": 25000,
+        "veteran": 4000
+       },
+       "every_ms": {
+        "normal": 32500,
+        "veteran": 30000
+       },
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        2
+       ],
+       "basis": "derived (spell: 15 m circle he leaps into, 1.5 s cast, then Seismic Tremor 36437) / reference (get out and jump) / guess (cadence); Spell4 36283 \"e322 - Thunderfoot - Pulverize - Base N\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano. First cast 25 s after the pull on normal, then every 32.5 s; veteran keeps the guess. He runs one rotation: Enraging Fury, Thunder Pound 4 s later, Pulverize 7.3 s after that; normal: Enraging Fury 3:55.6, 4:28.0, 5:06.1, Thunder Pound 3:59.6, 4:32.0, Pulverize 4:06.9, 4:39.3 (and 4:44.4), read from the cast bar every 0.5 s in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s; pull 3:42); veteran (https://www.youtube.com/watch?v=4uknMIj9cjM): Enraging Fury 0:26.0, 1:07.5, Thunder Pound 0:29.7, 1:11.5, Pulverize 1:18.8 (41.5 s apart). Second half: a 2015 veteran run (https://www.youtube.com/watch?v=Q9fNxG9IK1Q) has Pulverize end at 3:21.6, 5.4 s after he crosses 50% at 3:16.2 (a 1.5 s cast, so about 4 s into the phase), right after the Enraging Fury that opens it; normal keeps the phase-1 timing (guess).",
        "provenance": "guess"
       },
       {
@@ -8156,14 +8174,17 @@
         "normal": 36324,
         "veteran": 70631
        },
-       "first_ms": 18000,
+       "first_ms": {
+        "normal": 18000,
+        "veteran": 500
+       },
        "every_ms": 28000,
        "jitter_ms": 1500,
        "target": "self",
        "phases": [
         2
        ],
-       "basis": "derived (spell) / guess (the second half is twice as fast); as above",
+       "basis": "derived (spell) / guess (the second half is twice as fast); as above. A 2015 veteran run (https://www.youtube.com/watch?v=Q9fNxG9IK1Q), from the cast bar and his health (1.6m): he crosses 50% (800k) at 3:16.2 and his Enraging Fury ends at 3:18.0 (a 2 s cast): the second half opens with it at once on veteran; Pulverize follows, ending 3:21.6. Normal keeps 18 s (guess)",
        "provenance": "guess"
       },
       {
@@ -9350,14 +9371,17 @@
        "name": "Hookshot",
        "spell4_id": 31283,
        "first_ms": 52000,
-       "every_ms": 16500,
+       "every_ms": {
+        "normal": 16500,
+        "veteran": 51500
+       },
        "jitter_ms": 2000,
        "target": "random_player",
        "phases": [
         1,
         2
        ],
-       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled. First cast 52 s after the pull on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: pull 5:42, Hookshot 6:34); the cadence stays a guess. Casts start 6:35, 6:52, 7:58, 8:15 and 9:14: 16.6 s apart, with none while he channels Ink Shield (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
+       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled. First cast 52 s after the pull on normal (the same run, https://www.youtube.com/watch?v=TeImta1Dn2s: pull 5:42, Hookshot 6:34); the cadence stays a guess. Casts start 6:35, 6:52, 7:58, 8:15 and 9:14: 16.6 s apart, with none while he channels Ink Shield (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)). Veteran: a 2015 run (https://www.youtube.com/watch?v=Q9fNxG9IK1Q) where the group holds him at 63k health for a minute (the Broken Armor challenge): his only casts from 10:48 to 12:08 are Hookshot, ending 11:10.1 and 12:01.6 (51.5 s apart), each followed by Shred (11:13.6), read every 0.75 s from the cast bar; one interval, so veteran every 51.5 s is a reading, not a rule.",
        "provenance": "guess"
       },
       {
@@ -9495,7 +9519,7 @@
          }
         }
        ],
-       "basis": "derived (spell: \"Ink Shield - Dance 2\", chan 45 s) / reference (below 70%; the Squirgs grow and explode) / guess (that he is untouchable until the Squirgs are dead, 45 s at most; 95 s apart); Spell4 41872, 41503 \"e323 - Bosun Octog - Ink Shield - Damage Reduction Proxy\" (an aura a script cannot take off a creature, so the module makes him invulnerable instead), 83307 \"Ink Shield End\"; the Squirgs (Creature2 38426 / 56952, three, four on veteran) come with the cast and the shield breaks when the last is dead (Scripts.Skullcano.Octog). The cast bar shows a 45 s channel starting at 7:04 and again at 8:20, 76 s apart (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)).",
+       "basis": "derived (spell: \"Ink Shield - Dance 2\", chan 45 s) / reference (below 70%; the Squirgs grow and explode) / guess (that he is untouchable until the Squirgs are dead, 45 s at most; 95 s apart); Spell4 41872, 41503 \"e323 - Bosun Octog - Ink Shield - Damage Reduction Proxy\" (an aura a script cannot take off a creature, so the module makes him invulnerable instead), 83307 \"Ink Shield End\"; the Squirgs (Creature2 38426 / 56952, three, four on veteran) come with the cast and the shield breaks when the last is dead (Scripts.Skullcano.Octog). The cast bar shows a 45 s channel starting at 7:04 and again at 8:20, 76 s apart (read from the cast bar, frame by frame, in a 2015 normal run (https://www.youtube.com/watch?v=TeImta1Dn2s)). Veteran (a 2015 run, https://www.youtube.com/watch?v=Q9fNxG9IK1Q): the same 45 s channel, starting 9:13.7 and 10:10.0 (56 s apart; the second at about 85k health) and broken when the Squirgs die, 38.8 s and 38.4 s in (9:52.5, 10:48.4); none follows in the 80 s after the second while he stays at 63k, so a 76 s cadence is not seen there.",
        "provenance": "guess"
       },
       {
