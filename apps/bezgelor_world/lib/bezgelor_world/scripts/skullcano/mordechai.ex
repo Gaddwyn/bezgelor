@@ -13,6 +13,12 @@ defmodule BezgelorWorld.Scripts.Skullcano.Mordechai do
       each time"), turning 22.5 degrees each and alternating the direction per phase,
       each gone 5.5 s after it appears. The unit has the boss's damage scale. The lava pit in the
       middle (6 m round the Terraformer) kills whoever stands in it while the lasers run.
+    * **Evasive Maneuver** (`laser_start` / `laser_stop`): "Mordechai leaves the room for the Laser Phase [...] After a
+      time, the beams will fade out and Mordechai will appear again" (the wiki). His platform is in no table, so he
+      jumps up where he stands (52855, the visual only), is out of every player's sight and untargetable 1 s later, and
+      when the lasers end comes down 3 m beside a living player picked at random (52955; "Jump to Player"), looking at
+      them, and fights from there (guess: where and beside whom). No landing damage: the client's Targeted AOE (52881)
+      is a forced move only.
     * **The turrets**: where a Turret Grenade lands (Spell4 39492 -> 39493, "Damage/Summon Proxy") a Redmoon
       Chaingun (Creature2 26236 normal / 26238 veteran, tagged e324, RangedDPS; `Scripts.Skullcano.Chaingun`)
       stays and fires Blast (39564, "e324 - Mordechai - Turret - Auto-Attack") at the nearest player in range;
@@ -86,12 +92,13 @@ defmodule BezgelorWorld.Scripts.Skullcano.Mordechai do
     Logger.info("[Script] Mordechai: laser phase #{s.lasers_done + 1} (#{ms} ms, a beam every #{step} ms)", zone_id: ctx.world_id)
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Mordechai Redmoon", mechanic: "laser_phase", outcome: "#{s.lasers_done + 1}"})
 
-    # (he "leaves": no swings while the lasers run; a hold would stop his casts as well)
-    {[{:auto_attack, :self, false}, {:timer, :beam, 600}, {:timer, :laser_over, ms}] ++ turrets_off(),
+    # he leaves (Evasive Maneuver): no swings while the lasers run (a hold would stop his casts as well), the jump up, then
+    # out of sight
+    {[{:auto_attack, :self, false}, {:timer, :beam, 600}, {:timer, :laser_over, ms}] ++ turrets_off() ++ jump_up(),
      %{s | laser: %{ends: now(ctx) + ms, step: step, angle: 0.0}, direction: dir, lasers_done: s.lasers_done + 1}}
   end
 
-  def on_signal("laser_stop", _data, ctx), do: {[{:auto_attack, :self, args(ctx).auto_attack} | laser_off()], %{state(ctx) | laser: nil}}
+  def on_signal("laser_stop", _data, ctx), do: {[{:auto_attack, :self, args(ctx).auto_attack} | laser_off()] ++ jump_down(ctx), %{state(ctx) | laser: nil}}
   def on_signal(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
@@ -135,6 +142,11 @@ defmodule BezgelorWorld.Scripts.Skullcano.Mordechai do
 
   def on_timer({:beam_gone, tag}, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
   def on_timer(:laser_over, _data, ctx), do: {[{:cancel_timer, :beam}], %{state(ctx) | laser: nil}}
+
+  # out of sight while the lasers run: no player sees him or can take him as a target, and he keeps his fight
+  def on_timer(:vanish, _data, ctx) do
+    {[{:set_flags, :self, %{untargetable: true, vanished: true}}] ++ for(p <- Context.players(ctx), do: {:hide_from, p.guid, :self}), state(ctx)}
+  end
 
   # The overcharge: the ability only warns, the timer decides.
   def on_timer({:ability, index} = name, data, ctx) do
@@ -235,17 +247,52 @@ defmodule BezgelorWorld.Scripts.Skullcano.Mordechai do
   # The fight's difficulty: the spec's (the veteran creature's block), else the instance's.
   defp veteran?(ctx), do: (Map.get(args(ctx), :difficulty) || Encounter.difficulty(ctx)) == "veteran"
 
+  # Evasive Maneuver (Spell4 39531 / 52855 / 52955, "Jump to Player", "Jump Up to Location", "Jump Down to Location"):
+  # "Mordechai leaves the room for the Laser Phase [...] After a time, the beams will fade out and Mordechai will appear
+  # again" (https://wildstaronline-archive.fandom.com/wiki/Skullcano). Where he goes is in no table, so he jumps up where
+  # he stands (the cast's visual) and is hidden; when the lasers end he comes down beside a living player (the "Jump to
+  # Player"), at random (guess), and fights again from there. No landing damage: the client's Targeted AOE (52881) is a
+  # forced move only.
+  @jump_up 52_855
+  @jump_down 52_955
+  @vanish_ms 1_000
+  @land_offset 3.0
+
+  defp jump_up, do: [{:cast, :self, @jump_up, :self, visual_only: true}, {:timer, :vanish, @vanish_ms}]
+
+  defp jump_down(ctx) do
+    show = [{:cancel_timer, :vanish}, {:set_flags, :self, %{untargetable: false, vanished: false}}]
+    players = Context.players(ctx)
+
+    land =
+      case players |> Enum.filter(& &1.alive?) |> Enum.shuffle() do
+        [%{position: {x, y, z} = at} | _] ->
+          [{:pose, :self, [{0, {x + @land_offset, y, z}, at}]}, {:settle, :self}, {:cast, :self, @jump_down, :self, visual_only: true}]
+
+        _ ->
+          []
+      end
+
+    show ++ land ++ for(p <- players, do: {:show_to, p.guid, :self})
+  end
+
+  @doc "Where he lands beside a player when the lasers end (metres along x; for the tests)."
+  def land_offset, do: @land_offset
+
   defp laser_off, do: [{:cancel_timer, :beam}, {:cancel_timer, :laser_over}] ++ for(k <- 0..40, do: {:despawn, {:spawned, :"beam_#{k}"}})
 
   @impl true
   def on_evade(ctx) do
-    Encounter.chain(super(ctx), ctx, fn ctx -> {laser_off() ++ turrets_off(), reset(state(ctx))} end)
+    Encounter.chain(super(ctx), ctx, fn ctx -> {laser_off() ++ turrets_off() ++ reappear(ctx), reset(state(ctx))} end)
   end
 
   @impl true
   def on_death(killer, ctx) do
-    Encounter.chain(super(killer, ctx), ctx, fn ctx -> {laser_off() ++ turrets_off(), reset(state(ctx))} end)
+    Encounter.chain(super(killer, ctx), ctx, fn ctx -> {laser_off() ++ turrets_off() ++ reappear(ctx), reset(state(ctx))} end)
   end
+
+  defp reappear(ctx),
+    do: [{:cancel_timer, :vanish}, {:set_flags, :self, %{untargetable: false, vanished: false}}] ++ for(p <- Context.players(ctx), do: {:show_to, p.guid, :self})
 
   defp reset(s), do: %{s | laser: nil, beams: 0, overcharge: false, direction: 1, lasers_done: 0}
 end

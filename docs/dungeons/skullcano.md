@@ -672,9 +672,14 @@ line through where the player stood and burst (63359, knockback) on the first pl
 wiki's "energy orb bullets [...] always travel in a straight line" (reference); rate, speed and reach
 are a guess (`Scripts.Skullcano.Chaingun`, `Scripts.Skullcano.PlasmaBall`).
 
+Mordechai's Evasive Maneuver: he jumps up and is out of sight (untargetable) while the lasers run,
+then comes down beside a living player picked at random and fights from there; his platform is in
+no table and the Targeted AOE (52881) is a forced move only, so there is no landing damage
+(reference: the wiki's "leaves the room [...] will appear again"; where he lands is a guess).
+
 Not built (labelled in the data, filed as enhancement issues): the quick-time
 break of Into the Stew, a jump-aware Seismic Tremor and essences, a rotating
-laser, Mordechai's Evasive Maneuver and the veteran
+laser, the veteran
 counter-rotating beams, the chasm's Molten Tide, Scorching Embers and Blazing
 Slag, the Environmental Hazard mushrooms and Ammunition Deposits, Kaskalak's
 talk-to (820) and the objectives without points (362, 372, 376, 364, 1989,

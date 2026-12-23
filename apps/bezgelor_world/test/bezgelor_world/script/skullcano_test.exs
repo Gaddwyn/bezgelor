@@ -697,6 +697,24 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, _}, 38_567, _}}, &1)) end, 4_000), "Molten Gold"
     end
 
+    test "Evasive Maneuver: he jumps up and is out of sight for the lasers, then comes down beside a player and fights again" do
+      spec = spec(@mordechai, abilities: [])
+      {zone, player, guid} = fight(@mordechai, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+      assert state_of(zone, guid).phase == "L1"
+      assert_action(zone, {:cast, :self, 52_855, :self, [visual_only: true]})
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:hide_from, ^player, :self}}, &1)) end, 3_000), "out of sight"
+      assert eventually(fn -> Instance.get_creature(zone, guid).script_flags[:untargetable] == true end, 2_000), "untargetable"
+
+      Instance.player_moved(zone, player, {20.0, 0.0, 5.0}, {0.0, 0.0, 0.0})
+      trigger(zone, script_name(zone, guid), :on_signal, [:phase, "B1"])
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:show_to, ^player, :self}}, &1)) end, 3_000), "back in sight"
+      landing = BezgelorWorld.Scripts.Skullcano.Mordechai.land_offset() + 20.0
+      assert Enum.any?(actions(zone), &match?({_, {:pose, :self, [{0, {^landing, _, 5.0}, _}]}}, &1)), "beside the player"
+      assert eventually(fn -> {x, _, z} = Instance.get_creature(zone, guid).entity.position; abs(x - landing) < 1.5 and abs(z - 5.0) < 1.5 end, 2_000), "he stands there"
+      assert eventually(fn -> Instance.get_creature(zone, guid).script_flags[:untargetable] == false end, 2_000), "a target again"
+      assert {:ok, :damaged, _} = damage(zone, guid, player, 5)
+    end
+
     test "the lava pit in the middle kills whoever stands in it while the lasers run" do
       spec = spec(@mordechai, abilities: [])
       boss_at = {elem(@terraformer, 0) + 40.0, elem(@terraformer, 1), elem(@terraformer, 2)}
@@ -768,7 +786,10 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       spec = spec(@mordechai, abilities: [])
       # the boss south of the Terraformer facing it (yaw 0 looks towards smaller z), the player north facing away
       {zone, player, guid} = fight(@mordechai, spec, {x, y, z + 30.0}, {x, y, z - 30.0}) |> pull()
+      # back from the lasers he lands beside a player, looking at them: from east of this one, he looks at the Terraformer
+      Instance.player_moved(zone, player, {x + 27.0, y, z}, {0.0, 0.0, 0.0})
       trigger(zone, script_name(zone, guid), :on_signal, [:phase, "B1"])
+      assert eventually(fn -> {bx, _, _} = Instance.get_creature(zone, guid).entity.position; abs(bx - (x + 30.0)) < 1.5 end, 2_000)
       Instance.player_moved(zone, player, {x, y, z - 30.0}, {0.0, 0.0, 0.0})
 
       # the player faces away (yaw 0 at z - 30 looks away from the Terraformer); the boss faces it
