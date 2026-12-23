@@ -11046,7 +11046,7 @@
       {
        "name": "Big Bang",
        "spell4_id": 39481,
-       "first_ms": 16000,
+       "first_ms": 26000,
        "every_ms": 30000,
        "jitter_ms": 2000,
        "target": "random_player",
@@ -11055,7 +11055,7 @@
         "B2",
         "B3"
        ],
-       "basis": "derived (spell: Pin, he jumps on the player and stuns 4 s (6 s on veteran); Big Bang 39491 is a 6 m x 65 m line, 3 s cast) / reference (interrupt) / guess (cadence); Spell4 39481 / 39491 \"e324 - Mordechai - Pin / Big Bang\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano The same run shows one Big Bang only, 12:59.0, 26 s into the third boss phase and not interrupted (3 s), none in the first two (43 s and 35 s long): the cadence stays a guess.",
+       "basis": "derived (spell: Pin, he jumps on the player and stuns 4 s (6 s on veteran); Big Bang 39491 is a 6 m x 65 m line, 3 s cast) / reference (interrupt) / guess (cadence); Spell4 39481 / 39491 \"e324 - Mordechai - Pin / Big Bang\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano The same run shows one Big Bang only, 12:59.0, 26 s into the third boss phase and not interrupted (3 s), none in the first two (43 s and 35 s long). Each boss phase restarts it, so the first now comes 26 s after he is back from the lasers (was 16 s), as in that run; every 30 s stays a guess.",
        "provenance": "guess"
       },
       {
