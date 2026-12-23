@@ -16084,7 +16084,8 @@ spawn carries its own label and basis.
   6.3 s of it impossible to interrupt). A 5 s safety net forgets a shot whose cast
   never started (designed). Basis: reference, client, derived spell, guess cadence.
   Where: `Skullcano.Gruhar`.
-- **Mordechai: three laser phases (at the pull, 75%, 45%) of 30, 24 and 20 s, each
+- **Mordechai: three laser phases (at the pull, 60%, 25%: where a veteran run's
+  boss stops taking damage) of 30, 24 and 20 s (a veteran run shows about 30 s each), each
   followed by a boss phase; a Molten Torrent cross (39391, veteran 63328) from an
   invisible unit on the Terraformer every 2.0, 1.6 and 1.2 s, each turned 22.5 degrees
   from the last (the direction alternates) and gone after 5.5 s; the lava pit (6 m)

@@ -10847,8 +10847,8 @@
       },
       {
        "id": "L2",
-       "health_below": 75,
-       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 2: he leaves, the Terraformer fires Molten Torrent crosses 24 s, one every 1.6 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). The same run (https://www.youtube.com/watch?v=TeImta1Dn2s), timed by a player: the second laser phase 11:14-11:38, 24 s; his end-of-lasers line at 11:40.",
+       "health_below": 60,
+       "basis": "reference (about 3 laser phases) / reference (60% and 25%, a veteran run); Laser phase 2: he leaves, the Terraformer fires Molten Torrent crosses 24 s, one every 1.6 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). The same run (https://www.youtube.com/watch?v=TeImta1Dn2s), timed by a player: the second laser phase 11:14-11:38, 24 s; his end-of-lasers line at 11:40. A 2015 veteran run (https://www.youtube.com/watch?v=Q9fNxG9IK1Q) read from the target frame: he has about 1.1m health (\"1m\" on the nameplate, \"1.1m\" on the frame) and stops taking damage at 635k (20:46, about 58%) and at 282k (21:29.5, about 26%), then leaves for the lasers; 60% and 25% are the round numbers that fit both (a little damage lands after the threshold). Laser phases two and three last about 30 s there (20:46 to 21:17.5, 21:29.5 to 22:00), so the shorter 24 s and 20 s are normal only (one duration for both difficulties here).",
        "on_enter": [
         {
          "flags": {
@@ -10875,12 +10875,12 @@
          "phase": "B2"
         }
        ],
-       "provenance": "guess"
+       "provenance": "reference"
       },
       {
        "id": "L3",
-       "health_below": 45,
-       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 3: he leaves, the Terraformer fires Molten Torrent crosses 20 s, one every 1.2 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). The same run (https://www.youtube.com/watch?v=TeImta1Dn2s): his end-of-lasers line at 12:33 for the third.",
+       "health_below": 25,
+       "basis": "reference (about 3 laser phases) / reference (60% and 25%, a veteran run); Laser phase 3: he leaves, the Terraformer fires Molten Torrent crosses 20 s, one every 1.2 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano). The same run (https://www.youtube.com/watch?v=TeImta1Dn2s): his end-of-lasers line at 12:33 for the third. The veteran run (https://www.youtube.com/watch?v=Q9fNxG9IK1Q): see the second phase.",
        "on_enter": [
         {
          "flags": {
@@ -10907,7 +10907,7 @@
          "phase": "B3"
         }
        ],
-       "provenance": "guess"
+       "provenance": "reference"
       },
       {
        "id": "B1",
@@ -11021,7 +11021,10 @@
       {
        "name": "Turret Grenade",
        "spell4_id": 39492,
-       "first_ms": 6000,
+       "first_ms": {
+        "normal": 6000,
+        "veteran": 2000
+       },
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "random_player",
@@ -11040,7 +11043,7 @@
         "faction": 691,
         "damage_scale": 0.08
        },
-       "basis": "derived (spell: a 3 m circle, 1 s cast + 1.5 s channel) / reference (Turret Grenade) / guess (cadence); Spell4 39492 \"e324 - Mordechai - Turret Grenade - Auto Attack - Base\"; hazard units on players",
+       "basis": "derived (spell: a 3 m circle, 1 s cast + 1.5 s channel) / reference (Turret Grenade) / guess (cadence); Spell4 39492 \"e324 - Mordechai - Turret Grenade - Auto Attack - Base\"; hazard units on players. A 2015 veteran run (https://www.youtube.com/watch?v=Q9fNxG9IK1Q), from the cast bar: back from the first laser phase at 20:29.5, his Turret Grenade ends at 20:31.1; back from the third at 22:00, Cross Shot ends at 22:01.6 and Turret Grenade at 22:03.6: the first comes about 2 s after the lasers (the 1 s cast included); normal keeps 6 s (guess)",
        "provenance": "guess"
       },
       {

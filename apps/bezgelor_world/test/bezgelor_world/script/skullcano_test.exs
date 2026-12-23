@@ -143,7 +143,8 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert Enum.find(spec_for(@tugga).phases, &(&1.id == 2)).health_below == 75.0
       assert Enum.find(spec_for(@octog).phases, &(&1.id == 2)).health_below == 70.0
       assert Enum.map(spec_for(@mordechai).phases, & &1.id) |> Enum.sort() == ["B1", "B2", "B3", "L1", "L2", "L3"]
-      assert Enum.find(spec_for(@mordechai).phases, &(&1.id == "L2")).health_below == 75.0
+      assert Enum.find(spec_for(@mordechai).phases, &(&1.id == "L2")).health_below == 60.0
+      assert Enum.find(spec_for(@mordechai).phases, &(&1.id == "L3")).health_below == 25.0
       # the Squirgs: three on normal, four on veteran
       assert squirgs(spec_for(@octog)) == 3 and squirgs(spec_for(@octog_vet)) == 4
     end
@@ -705,7 +706,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert eventually(fn -> player_health(zone, player) <= 0 end, 5_000), "the pit"
     end
 
-    test "the boss phase: he can be hurt, Big Bang goes through the pipeline; the second laser phase at 75% and the Barrage after it" do
+    test "the boss phase: he can be hurt, Big Bang goes through the pipeline; the second laser phase at 60% and the Barrage after it" do
       capture_events()
       spec = spec(@mordechai, abilities: ["Big Bang", "Vicious Barrage"], first: 150, every: 60_000, stagger: 5_000)
       {zone, player, guid} = fight(@mordechai, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
@@ -714,7 +715,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert eventually(fn -> 39_481 in casts(zone) end, 4_000), "Big Bang (Pin)"
       assert 38_465 not in casts(zone), "Vicious Barrage is after the second laser phase"
 
-      health_pct(zone, guid, player, 70)
+      health_pct(zone, guid, player, 55)
       assert state_of(zone, guid).phase == "L2"
       assert {:error, :invulnerable} = damage(zone, guid, player, 5)
       assert_receive {:encounter_event, :phase, %{name: "Mordechai Redmoon", phase: "L2"}}, 3_000
