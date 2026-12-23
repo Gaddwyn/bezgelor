@@ -253,37 +253,134 @@ end
 defmodule BezgelorWorld.Scripts.Skullcano.Chaingun do
   @moduledoc """
   A Redmoon Chaingun (Creature2 26236 / 26238), the turret a Turret Grenade leaves: it stands where it landed and
-  fires Blast (Spell4 39564, "e324 - Mordechai - Turret - Auto-Attack") at the nearest living player within 30 m
-  every 2 s (range and rate a guess); it can be killed.
+  shoots at the nearest living player within 30 m (range a guess); it can be killed.
+
+    * normal (26236): Blast (Spell4 39564, "e324 - Mordechai - Turret - Auto-Attack") every 2 s (rate a guess);
+    * veteran (26238): a Plasma Ball (Spell4 63357, "e324 - Mordechai - Plasma Ball - Base", a 2 s cast that
+      summons Creature2 56890 "Plasma Ball - Veteran") every 4 s (rate a guess): the ball leaves the turret in a
+      straight line through where the player stood and goes 40 m at 8 m/s (`Scripts.Skullcano.PlasmaBall`). "These
+      turrets' energy orb bullets do damage and a knockback [...] The energy orbs always travel in a straight line
+      once a turret shoots them" (https://wildstaronline-archive.fandom.com/wiki/Skullcano): Blast has no knockback,
+      the Plasma Ball's blast (63359) has; the ball's creature is veteran, so normal turrets keep Blast (guess).
   """
   use BezgelorWorld.Script, creature: [26_236, 26_238]
 
   alias BezgelorWorld.Script.Context
 
   @blast 39_564
+  @plasma_ball 63_357
+  @ball 56_890
+  @veteran 26_238
   @range 30.0
   @every_ms 2_000
+  @ball_every_ms 4_000
+  @ball_cast_ms 2_000
+  @ball_reach 40.0
+  @ball_speed 8.0
+  @ball_tags 6
+  @hostile 691
+
+  @doc "How far a Plasma Ball goes and how fast (metres, metres a second)."
+  def ball_path, do: {@ball_reach, @ball_speed}
 
   @impl true
-  def on_load(_ctx), do: {[{:set_flags, :self, %{stationary: true}}, {:auto_attack, :self, false}, {:timer, :fire, @every_ms}], %{}}
+  def on_load(ctx) do
+    {[{:set_flags, :self, %{stationary: true}}, {:auto_attack, :self, false}, {:timer, :fire, @every_ms}],
+     %{veteran: veteran?(ctx), balls: 0}}
+  end
 
   @impl true
   def on_timer(:fire, _data, ctx) do
-    case {Context.owner(ctx), ctx} do
-      {%{position: at, alive?: true}, ctx} ->
+    s = ctx.state || %{}
+
+    case Context.owner(ctx) do
+      %{position: at, alive?: true} ->
         target =
           ctx
           |> Context.players_in_range(at, @range)
           |> Enum.filter(& &1.alive?)
           |> Enum.min_by(&Context.distance(&1.position, at), fn -> nil end)
 
-        fire = if target, do: [{:cast, :self, @blast, target.guid}], else: []
-        fire ++ [{:timer, :fire, @every_ms}]
+        cond do
+          target == nil -> [{:timer, :fire, @every_ms}]
+          s[:veteran] -> [{:cast, :self, @plasma_ball, target.guid, visual_only: true}, {:timer, {:ball, target.position}, @ball_cast_ms}, {:timer, :fire, @ball_every_ms}]
+          true -> [{:cast, :self, @blast, target.guid}, {:timer, :fire, @every_ms}]
+        end
 
       _ ->
         :ok
     end
   end
 
+  # the cast is over: the ball leaves the turret towards where the player stood and keeps going
+  def on_timer({:ball, aim}, _data, ctx) do
+    s = ctx.state || %{}
+
+    case Context.owner(ctx) do
+      %{position: {x, y, z} = at, alive?: true, level: level} ->
+        {ax, _ay, az} = aim
+        {dx, dz} = {ax - x, az - z}
+        len = :math.sqrt(dx * dx + dz * dz)
+        {ux, uz} = if len > 0.01, do: {dx / len, dz / len}, else: {0.0, 1.0}
+        n = Map.get(s, :balls, 0)
+        tag = :"plasma_ball_#{rem(n, @ball_tags)}"
+
+        {[
+           {:despawn, {:spawned, tag}},
+           {:spawn, @ball, at, %{tag: tag, level: level || 50, faction: @hostile}},
+           {:move_to, {:spawned, tag}, {x + ux * @ball_reach, y, z + uz * @ball_reach}, @ball_speed}
+         ], Map.put(s, :balls, n + 1)}
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  defp veteran?(ctx), do: match?(%{creature_id: @veteran}, Context.owner(ctx))
+end
+
+defmodule BezgelorWorld.Scripts.Skullcano.PlasmaBall do
+  @moduledoc """
+  A Plasma Ball (Creature2 56890, "e324 - Mordechai Redmoon - Plasma Ball - Veteran") a veteran Redmoon Chaingun
+  shoots (`Scripts.Skullcano.Chaingun`, which moves it): it cannot be hit and fights nobody; the first living player
+  within 3 m (the radius of its aura 63358 and blast 63359) sets it off: it casts Plasma Ball's blast (Spell4 63359,
+  "AE Proxy": tech damage and a knockback, a 3 m circle) and is gone. Unspent, it goes after 6 s (the 40 m at
+  8 m/s and a little more, a guess).
+  """
+  use BezgelorWorld.Script, creature: [56_890]
+
+  alias BezgelorWorld.Script.Context
+
+  @blast 63_359
+  @radius 3.0
+  @tick_ms 200
+  @life_ms 6_000
+
+  @impl true
+  def on_load(_ctx) do
+    {[
+       {:set_flags, :self, %{passive: true, invulnerable: true, untargetable: true, never_fights: true}},
+       {:auto_attack, :self, false},
+       {:timer, :tick, @tick_ms},
+       {:timer, :gone, @life_ms}
+     ], %{}}
+  end
+
+  @impl true
+  def on_timer(:tick, _data, ctx) do
+    case Context.owner(ctx) do
+      %{position: at} ->
+        if Enum.any?(Context.players_in_range(ctx, at, @radius), & &1.alive?),
+          do: [{:cast, :self, @blast, :self}, {:cancel_timer, :gone}, {:despawn, :self}],
+          else: [{:timer, :tick, @tick_ms}]
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_timer(:gone, _data, _ctx), do: [{:despawn, :self}]
   def on_timer(_name, _data, _ctx), do: :ok
 end

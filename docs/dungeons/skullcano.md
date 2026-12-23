@@ -667,9 +667,14 @@ generator: `skullcano.json`, `tools/research/skullcano.py`; the choices:
 | Trash | 29 kits (`trash[]`) for the packs, adds and hazards; interrupt armor from the walkthrough; five Jailor packs (the prisoners turn on the group and are freed, 336); Redmoon in the Entrenchment for 334; objects for 333, 335, 365 |
 | Challenges | 838 / 839 per path, 840 any death, 841, 941-944; timer bonus 3203; Kill Enemies 5345 from trash |
 
+The veteran Redmoon Chaingun shoots Plasma Balls (63357, Creature2 56890) that travel in a straight
+line through where the player stood and burst (63359, knockback) on the first player within 3 m: the
+wiki's "energy orb bullets [...] always travel in a straight line" (reference); rate, speed and reach
+are a guess (`Scripts.Skullcano.Chaingun`, `Scripts.Skullcano.PlasmaBall`).
+
 Not built (labelled in the data, filed as enhancement issues): the quick-time
 break of Into the Stew, a jump-aware Seismic Tremor and essences, a rotating
-laser, Mordechai's Plasma Ball, Evasive Maneuver and the veteran
+laser, Mordechai's Evasive Maneuver and the veteran
 counter-rotating beams, the chasm's Molten Tide, Scorching Embers and Blazing
 Slag, the Environmental Hazard mushrooms and Ammunition Deposits, Kaskalak's
 talk-to (820) and the objectives without points (362, 372, 376, 364, 1989,

@@ -736,6 +736,32 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert eventually(fn -> Instance.get_creature(zone, turret.entity.guid) == nil end, 4_000), "gone with the laser phase"
     end
 
+    test "a veteran Chaingun shoots Plasma Balls: a ball leaves in a straight line through where the player stood, and a player it reaches sets it off" do
+      zone =
+        dungeon_zone(0, [
+          {:creature, [26_236, 26_238], BezgelorWorld.Scripts.Skullcano.Chaingun, nil},
+          {:creature, [56_890], BezgelorWorld.Scripts.Skullcano.PlasmaBall, nil}
+        ])
+
+      player = join(zone, position: {10.0, 0.0, 0.0})
+      Instance.scripts(zone, {:signal_maps, :spawn_add, {26_238, {0.0, 0.0, 0.0}}})
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, :self, 63_357, ^player, _}}, &1)) end, 5_000), "the Plasma Ball cast at him"
+      refute Enum.any?(actions(zone), &match?({_, {:cast, :self, 39_564, _}}, &1)), "no Blast on veteran"
+      assert eventually(fn -> creatures_of(zone, 56_890, {0.0, 0.0, 0.0}, 12.0) != [] end, 4_000), "the ball leaves the turret"
+      {reach, speed} = BezgelorWorld.Scripts.Skullcano.Chaingun.ball_path()
+
+      assert Enum.any?(actions(zone), fn
+               {_, {:move_to, {:spawned, _}, {x, _, z}, ^speed}} -> abs(x - reach) < 0.5 and abs(z) < 0.5
+               _ -> false
+             end),
+             "straight on through where he stood, #{reach} m"
+
+      [ball] = creatures_of(zone, 56_890, {0.0, 0.0, 0.0}, 45.0)
+      Instance.player_moved(zone, player, ball.entity.position, {0.0, 0.0, 0.0})
+      assert eventually(fn -> 63_359 in casts(zone) end, 3_000), "its blast"
+      assert eventually(fn -> Instance.get_creature(zone, ball.entity.guid) == nil end, 3_000), "spent"
+    end
+
     test "the overcharge: whoever faces the Terraformer is blinded (944 lost); if he faces it too he is blinded and stands still; if not, 944 is lost as well" do
       capture_events()
       {x, y, z} = @terraformer

@@ -13,7 +13,7 @@ Of the **29,448** pieces of generated data on this page, **5,548** (18.8%) come 
 | **derived** | Worked out from client data by a rule we wrote | 14,118 | 47.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,782 | 33.2% |
 
-Besides the data, 2,899 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 709 of them are guesses or still to be tuned.
+Besides the data, 2,900 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 709 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -131,8 +131,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 22 / 105 |
 | [Housing](#housing) | 6 | 447 | 6 | 1.3% | 27 / 69 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 110 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 393 / 1,060 |
-| **All** | 5,548 | 14,118 | 9,782 | 33.2% | 709 / 2,899 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 393 / 1,061 |
+| **All** | 5,548 | 14,118 | 9,782 | 33.2% | 709 / 2,900 |
 
 ## Combat and classes
 
@@ -7852,7 +7852,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-1,060 entries in the [designed-values register](../design/designed-values.md): 393 guess or to tune, 576 designed with a stated basis, 5 deviations from NexusForever, 86 taken from the client.
+1,061 entries in the [designed-values register](../design/designed-values.md): 393 guess or to tune, 577 designed with a stated basis, 5 deviations from NexusForever, 86 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7910,7 +7910,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Run-end lines and the run achievements (SuperMall, 2026-12-20) | 2 | 0 | 2 | 0 | 0 |
 | Sanctuary of the Swordmaiden (dungeon, Level 1 and 2) | 17 | 2 | 14 | 0 | 1 |
 | Shiphands (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration, The Gauntlet: Level 1; Space Madness 1+; Fragment Zero and Infestation: Level 2) | 31 | 21 | 9 | 0 | 1 |
-| Skullcano (dungeon, Level 1 and 2) | 17 | 1 | 16 | 0 | 0 |
+| Skullcano (dungeon, Level 1 and 2) | 18 | 1 | 17 | 0 | 0 |
 | Speed pads | 16 | 2 | 8 | 0 | 6 |
 | The Arkship Heist and the way into the Enigma Chamber (quests 9501 and 9502) | 6 | 0 | 2 | 0 | 4 |
 | The Bay of Betrayal (adventure, Level 1 and 2) | 28 | 27 | 0 | 0 | 1 |
