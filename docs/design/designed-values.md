@@ -14092,7 +14092,7 @@ first; everything after them is ours and gives way to any recording of the event
   when a step is done and it is open, once (0x1405fb8c0); which step is open (0x140553790); and ServerQuestInit carries
   the milliseconds left (0x1406118a0). Ours, as the client says nothing of the end:
   - A required step or a quest whose time runs out is failed (Botched), to be taken again from nothing. The client has the
-    state and a "Quest Failed" text (4107) for it; no table says that the clock leads there.
+    state and a text for it ("%s Failed", 4107); no table says that the clock leads there.
   - An optional step only closes, and the quest is finished without it. One quest in the game needs it: "Ale's Cold in Love
     and War" (9647), whose last step is "Return ... before time runs out for an extra bonus" (18521, 130 s).
   - A clock runs on while the player is away, so logging out does not stop it.
