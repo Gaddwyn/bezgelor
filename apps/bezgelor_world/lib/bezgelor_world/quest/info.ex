@@ -23,6 +23,7 @@ defmodule BezgelorWorld.Quest.Info do
           data: non_neg_integer(),
           count: non_neg_integer(),
           flags: non_neg_integer(),
+          time_ms: non_neg_integer(),
           target_group: non_neg_integer(),
           locations: [non_neg_integer()],
           direction: [non_neg_integer()]
@@ -148,6 +149,8 @@ defmodule BezgelorWorld.Quest.Info do
             data: Map.get(o, :data, 0),
             count: Map.get(o, :count, 0),
             flags: Map.get(o, :flags, 0),
+            # The step's time limit in milliseconds, 0 for none (`Quest.Clocks`).
+            time_ms: Map.get(o, :maxTimeAllowedMS, 0),
             # QuestObjective targetGroupIdRewardPane: the TargetGroup of the
             # creatures the objective is about (when `data` doesn't name them).
             target_group: Map.get(o, :targetGroupIdRewardPane, 0),

@@ -17,14 +17,16 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
   QuestActive:
     QuestId(15), State(4), QuestObjectiveId uint32, Flags uint32,
     objective_count uint32, Progress uint32 * objective_count,
-    QuestTimeElapsed uint32, TimeElapsed uint32 * objective_count
+    TimeLeft uint32, ObjectiveTimeLeft uint32 * objective_count
   ```
 
   `State` is NexusForever's QuestState: 1 Accepted, 2 Achieved, 3 Completed,
   4 Botched, 5 Mentioned, 6 Abandoned, 7 Ignored. `Flags` is QuestStateFlags
   (0x02 Tracked). `QuestObjectiveId` is the row drawn for the quest's objective of
   type 31 (a work order), which the client then shows in its place (0x1405fbdc0); 0 for
-  every other quest, as NexusForever sends for all.
+  every other quest, as NexusForever sends for all. `TimeLeft` is in milliseconds, for a quest or an
+  objective with a `maxTimeAllowedMS` (the client sets its clock's start to now + value - limit,
+  0x1406118a0); 0 leaves the clock alone.
   """
   @behaviour BezgelorProtocol.Packet.Writable
 
@@ -36,6 +38,7 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
           optional(:quest_objective_id) => non_neg_integer(),
           optional(:flags) => non_neg_integer(),
           optional(:timer) => non_neg_integer(),
+          optional(:objective_timers) => [non_neg_integer()],
           optional(:objectives) => [non_neg_integer() | %{current: non_neg_integer()}]
         }
 
@@ -101,8 +104,11 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
       end)
 
     writer = PacketWriter.write_uint32(writer, Map.get(quest, :timer, 0))
-    # Objective timers: NexusForever always sends 0.
-    Enum.reduce(objectives, writer, fn _obj, w -> PacketWriter.write_uint32(w, 0) end)
+    timers = Map.get(quest, :objective_timers, [])
+
+    objectives
+    |> Enum.with_index()
+    |> Enum.reduce(writer, fn {_obj, i}, w -> PacketWriter.write_uint32(w, Enum.at(timers, i, 0)) end)
   end
 
   defp progress(value) when is_integer(value), do: value

@@ -41,8 +41,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
       triggers on state changes (the client runs those itself). The one
       exception is the tester command `/c quest prep`, whose skipped steps
       ring no calls (`BezgelorWorld.Zone.PlayerQuests.mention_missed_calls/3`).
-    * Quest timers (MaxTimeAllowedMS) aren't run here. A script can fail a quest with `fail/2`
-      (`BezgelorWorld.Scripts.SunkenTemple`).
+    * Time limits (maxTimeAllowedMS) are `BezgelorWorld.Quest.Clocks`: `wind/2` starts them, `run_out/2`
+      ends them. A script can fail a quest with `fail/2` (`BezgelorWorld.Scripts.SunkenTemple`).
   """
 
   import Bitwise
@@ -56,6 +56,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   alias BezgelorWorld.Scripts.{BlackHoods, NotOnMyWatch, OnToSylvanGlade}
 
   alias BezgelorWorld.Quest.{
+    Clocks,
     Communicator,
     DesignedCalls,
     HolidayDailies,
@@ -114,6 +115,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @inactive_states [@botched, @mentioned, @ignored]
 
   @type quest :: %{
+          optional(:clocks) => Clocks.clocks(),
           optional(:drawn) => non_neg_integer(),
           id: non_neg_integer(),
           state: non_neg_integer(),
@@ -199,6 +201,13 @@ defmodule BezgelorWorld.Quest.QuestLog do
 
             _ ->
               normalised
+          end
+
+        # Its time limits that run (`Quest.Clocks`).
+        normalised =
+          case Map.get(quest, :clocks) do
+            %{} = clocks when map_size(clocks) > 0 -> Map.put(normalised, :clocks, clocks)
+            _ -> normalised
           end
 
         normalised = mend_counted_with(normalised, info)
@@ -1289,13 +1298,45 @@ defmodule BezgelorWorld.Quest.QuestLog do
         quest =
           quest
           |> Map.merge(%{state: @botched, objectives: Enum.map(quest.objectives, fn _ -> 0 end)})
-          |> Map.drop([:checklist, :used_units])
+          |> Map.drop([:checklist, :used_units, :clocks])
 
         {:ok, put_quest(log, quest), [state_change(quest), {:save, quest}]}
 
       _ ->
         {:ok, log, []}
     end
+  end
+
+  @doc """
+  Start the time limits (`BezgelorWorld.Quest.Clocks`) of what has opened, and drop those of what is done. Returns
+  the quests whose clocks changed, which are to be saved.
+  """
+  @spec wind(t(), integer()) :: {t(), [quest()]}
+  def wind(%__MODULE__{quests: quests} = log, now \\ Clocks.now()) do
+    changed =
+      for {id, quest} <- quests,
+          quest.state == @accepted or is_map_key(quest, :clocks),
+          {:ok, info} <- [Info.get(id)],
+          wound = Clocks.wind(quest, info, now),
+          wound != quest,
+          do: wound
+
+    {Enum.reduce(changed, log, &put_quest(&2, &1)), changed}
+  end
+
+  @doc "Fail every quest whose time, or whose required step's time, has run out at `now`."
+  @spec run_out(t(), integer()) :: {:ok, t(), [event()]}
+  def run_out(%__MODULE__{quests: quests} = log, now \\ Clocks.now()) do
+    late =
+      for {id, %{clocks: _} = quest} <- quests,
+          {:ok, info} <- [Info.get(id)],
+          Clocks.failed?(quest, info, now),
+          do: id
+
+    Enum.reduce(late, {:ok, log, []}, fn id, {:ok, log, events} ->
+      {:ok, log, more} = fail(log, id)
+      {:ok, log, events ++ more}
+    end)
   end
 
   @doc """
@@ -1435,12 +1476,14 @@ defmodule BezgelorWorld.Quest.QuestLog do
   tour" ahead of "Use the Woodhaven Taxi Stand", Touring Woodhaven 9087), so an
   unfinished optional objective doesn't hold the next steps back (designed;
   docs/design/designed-values.md, Quests). A reading of a Progress Panel also waits
-  for the reagent of the reading before it (`ObjectiveRules.waits_for_step/3`).
+  for the reagent of the reading before it (`ObjectiveRules.waits_for_step/3`). A step whose time
+  has run out (`BezgelorWorld.Quest.Clocks`) cannot.
   """
   def can_update?(quest, info, objective, index) do
     current = Enum.at(quest.objectives, index) || 0
 
-    is_nil(ObjectiveRules.waits_for_step(Map.get(objective, :id), current, quest.objectives)) and
+    not Clocks.out?(quest, index) and
+      is_nil(ObjectiveRules.waits_for_step(Map.get(objective, :id), current, quest.objectives)) and
       earlier_steps_done?(quest, info, objective, index)
   end
 
@@ -1500,7 +1543,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # When every required objective is done, the optional ones are completed too,
   # and so are hidden objectives nothing can drive (see `Info.undriven?/1`) and the visible
   # face of a hidden checklist (`Info.checklist_follower?/2`). Not one that records what may not have happened
-  # (`ObjectiveRules.by_chance?/1`), which the quest is done without.
+  # (`ObjectiveRules.by_chance?/1`), which the quest is done without, nor one whose time has run out.
   defp complete_optional_objectives(quest, info, events) do
     follows? = fn o ->
       Info.optional?(o) or Info.undriven?(o) or Info.checklist_follower?(o, info.objectives)
@@ -1516,7 +1559,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       info.objectives
       |> Enum.with_index()
       |> Enum.reduce({quest, events}, fn {o, i}, {quest, events} ->
-        if follows?.(o) and not ObjectiveRules.by_chance?(o) and
+        if follows?.(o) and not ObjectiveRules.by_chance?(o) and not Clocks.out?(quest, i) and
              not complete?(o, Enum.at(quest.objectives, i)) do
           max = Info.max_progress(o)
           quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
@@ -1571,7 +1614,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
     info.objectives
     |> Enum.with_index()
     |> Enum.all?(fn {o, i} ->
-      ObjectiveRules.by_chance?(o) or complete?(o, Enum.at(quest.objectives, i))
+      ObjectiveRules.by_chance?(o) or complete?(o, Enum.at(quest.objectives, i)) or
+        (Info.optional?(o) and Clocks.out?(quest, i))
     end)
   end
 
@@ -2274,6 +2318,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @spec init_packet(t(), DateTime.t()) :: ServerQuestList.t()
   def init_packet(%__MODULE__{quests: quests} = log, now \\ BezgelorCore.WallClock.now()) do
     sorted = quests |> Map.values() |> Enum.sort_by(& &1.id)
+    at = Clocks.now()
 
     %ServerQuestList{
       completed:
@@ -2290,7 +2335,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
             quest_objective_id: Map.get(q, :drawn, 0),
             flags: init_flags(q),
             objectives: wire_objectives(q),
-            timer: 0
+            timer: Clocks.left(q, :quest, at),
+            objective_timers: for({_, i} <- Enum.with_index(q.objectives), do: Clocks.left(q, i, at))
           }
         end,
       daily_random_seed: seed(log, now)

@@ -116,6 +116,7 @@ defmodule BezgelorWorld.Quest.DbStore do
     |> put_used(progress["used_units"])
     |> put_drawn(progress["drawn"])
     |> put_checklist(entries)
+    |> put_clocks(progress["clocks"])
   rescue
     error -> unread(row.quest_id, error)
   end
@@ -170,6 +171,21 @@ defmodule BezgelorWorld.Quest.DbStore do
     end
   end
 
+  # The time limits that run (`BezgelorWorld.Quest.Clocks`): "quest" or a step's index, and when it runs out.
+  defp encode_clocks(quest),
+    do: for({key, at} <- Map.get(quest, :clocks, %{}), into: %{}, do: {to_string(key), at})
+
+  defp put_clocks(quest, %{} = saved) when map_size(saved) > 0 do
+    clocks =
+      for {key, at} <- saved, into: %{} do
+        {if(key == "quest", do: :quest, else: String.to_integer(key)), whole(at)}
+      end
+
+    Map.put(quest, :clocks, clocks)
+  end
+
+  defp put_clocks(quest, _), do: quest
+
   @impl true
   def save_quest(character_id, quest) do
     case Map.fetch(@db_states, quest.state) do
@@ -177,6 +193,7 @@ defmodule BezgelorWorld.Quest.DbStore do
         used = quest |> Map.get(:used_units, []) |> Enum.map(&encode_used/1)
         checklist = Map.get(quest, :checklist, %{})
         drawn = Map.get(quest, :drawn)
+        clocks = encode_clocks(quest)
 
         write(character_id, :quests, "save quest #{quest.id}", {:quest, quest.id}, fn ->
           Quests.save_quest_state(
@@ -187,7 +204,8 @@ defmodule BezgelorWorld.Quest.DbStore do
             quest.flags,
             used,
             checklist,
-            drawn
+            drawn,
+            clocks
           )
         end)
 

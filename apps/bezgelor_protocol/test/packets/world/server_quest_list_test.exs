@@ -37,4 +37,18 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestListTest do
     assert first_active(%{quest_id: 3480, state: 1, flags: 2, objectives: [0, 375]}) ==
              {3480, 1, 0, 2}
   end
+
+  test "the time left of the quest, then of each objective, 0 for what has none" do
+    quest = %{quest_id: 6485, state: 1, flags: 2, objectives: [1, 0], timer: 7, objective_timers: [0, 45_000]}
+    {:ok, writer} = ServerQuestList.write(%ServerQuestList{active: [quest]}, PacketWriter.new())
+    reader = writer |> PacketWriter.flush_bits() |> PacketWriter.to_binary() |> PacketReader.new()
+
+    # the three counts, then the quest: id and state, row, flags, count and the two counts of progress
+    {:ok, _, reader} = PacketReader.read_bits(reader, 96)
+    {:ok, _, reader} = PacketReader.read_bits(reader, 19)
+    {:ok, _, reader} = PacketReader.read_bits(reader, 160)
+    assert {:ok, 7, reader} = PacketReader.read_uint32(reader)
+    assert {:ok, 0, reader} = PacketReader.read_uint32(reader)
+    assert {:ok, 45_000, _reader} = PacketReader.read_uint32(reader)
+  end
 end

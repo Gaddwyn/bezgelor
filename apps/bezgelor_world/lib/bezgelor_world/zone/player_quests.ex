@@ -34,6 +34,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   alias BezgelorWorld.Quest.{
     Abilities,
+    Clocks,
     Communicator,
     DesignedCalls,
     EarlyCalls,
@@ -95,6 +96,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def load(%{id: id} = character) when is_integer(id) do
     {:ok, log, _events} =
       id |> Store.impl().load() |> QuestLog.new() |> QuestLog.withdraw_closed_calls()
+
+    # (a log saved before the server ran the time limits has none)
+    {log, _wound} = QuestLog.wind(log)
 
     %{set_aside_unworn(log, id) | seed: Map.get(character, :daily_seed)}
   end
@@ -2456,7 +2460,28 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {info, imbued} = imbuements_changed(info)
     {info, counted} = collected_changed(info, :all)
     {info, handed} = hand_in_unreceived(info)
-    {info, out ++ imbued ++ counted ++ handed}
+    {info, late} = time_out(info)
+    {info, out ++ imbued ++ counted ++ handed ++ late}
+  end
+
+  @doc """
+  The time of a quest or a step has run out (`BezgelorWorld.Quest.Clocks`): a required one fails the quest. The zone
+  asks when the next clock is due (`{:quest_clock, guid}`), and at the player's arrival.
+  """
+  @spec time_out(map()) :: {map(), outbound()}
+  def time_out(info) do
+    {info, out} = run(info, :time_out, 0, QuestLog.run_out(log(info)))
+    wake_for_clock(info)
+    {info, out}
+  end
+
+  # A message to the zone for when the next clock runs out. One too many does no harm.
+  defp wake_for_clock(info) do
+    now = Clocks.now()
+
+    with guid when guid != nil <- Map.get(info, :guid),
+         at when is_integer(at) <- Clocks.next(Map.values(log(info).quests), now),
+         do: Process.send_after(self(), {:quest_clock, guid}, at - now)
   end
 
   # A step that asks the player to use a Transmat Terminal ("Select the Woodhaven Transmat Terminal",
@@ -2869,9 +2894,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     # the log called for before this change, unless an earlier change of this
     # player already recorded it.
     shown = Map.get(info, :quest_spells) || Abilities.wanted(log(info))
+    {log, wound} = QuestLog.wind(log)
     info = info |> Map.put(:quest_spells, shown) |> Map.put(:quests, log)
+    if wound != [], do: wake_for_clock(info)
 
-    {info, out} = carry_out(info, events)
+    {info, out} = carry_out(info, events ++ for(quest <- wound, do: {:save, quest}))
     {info, counted} = count_finished_quests(info, events)
     {info, credited} = credit_completed_quests(info)
     {info, {removals, additions}} = sync_quest_abilities(info)

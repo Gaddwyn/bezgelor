@@ -68,6 +68,17 @@ defmodule BezgelorWorld.Quest.WriteBehindStoreTest do
     assert %{state: 3, reset: ~U[2026-12-30 10:00:00Z]} = cid |> DbStore.load() |> Enum.find(&(&1.id == 9814))
   end
 
+  test "the time limits that run come back as they were", %{cid: cid} do
+    clocks = %{:quest => 1_767_000_600_000, 1 => 1_767_000_060_000}
+    quest = %{id: 6485, state: 1, flags: 2, objectives: [1, 0], reset: nil}
+
+    :ok = DbStore.save_quest(cid, Map.put(quest, :clocks, clocks))
+    assert %{clocks: ^clocks} = cid |> DbStore.load() |> Enum.find(&(&1.id == 6485))
+
+    :ok = DbStore.save_quest(cid, quest)
+    refute cid |> DbStore.load() |> Enum.find(&(&1.id == 6485)) |> is_map_key(:clocks)
+  end
+
   # Issue #3080: a Settler hub's mission keeps its avenues above the client's 32 bits, up to bit 61.
   test "a path mission's state flags keep all 62 bits", %{cid: cid} do
     flags = Bitwise.bsl(1, 62) - 1

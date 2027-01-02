@@ -14086,6 +14086,21 @@ first; everything after them is ours and gives way to any recording of the event
   200 ms after the run. Captives stay in place for other players. These timings and the escape
   direction are designed, not retail measurements. Where: `Zone.TremorRidgeCages`.
 
+- **Time limits of quests and steps** (2027-01-02, GitHub #156). Quest2 and QuestObjective `maxTimeAllowedMS`: 14 quests
+  and 39 steps have one, and nothing ran them: the clock on the player's screen reached 0 and nothing followed. Client
+  (build 16042): the quest's clock and those of the steps open at the accept start with it (0x140611310), another step's
+  when a step is done and it is open, once (0x1405fb8c0); which step is open (0x140553790); and ServerQuestInit carries
+  the milliseconds left (0x1406118a0). Ours, as the client says nothing of the end:
+  - A required step or a quest whose time runs out is failed (Botched), to be taken again from nothing. The client has the
+    state and a "Quest Failed" text (4107) for it; no table says that the clock leads there.
+  - An optional step only closes, and the quest is finished without it. One quest in the game needs it: "Ale's Cold in Love
+    and War" (9647), whose last step is "Return ... before time runs out for an extra bonus" (18521, 130 s).
+  - A clock runs on while the player is away, so logging out does not stop it.
+  - The scripts of The Sunken Temple (11491), Logical Security (17753, 18821) and Data Mining (13554) keep their own.
+  Of the quests with a giver in the world this changes Unstable Accelerite (6485, 60 s), Fade from Black (6880, 120 s),
+  The Reaper's Harvest (6901, 60 s; the ride takes 36 s), Debugging the System (7657, 120 s) and 9647.
+  Where: `BezgelorWorld.Quest.Clocks`, `QuestLog.wind/2`, `run_out/2`, `Zone.PlayerQuests.time_out/1`. Status: client
+  (when a clock starts, its length, the message), designed (its end), not checked in a client.
 - **An unfinished optional objective doesn't hold back later sequential
   objectives** (NF waits for every earlier objective). Basis: optional means
   skippable, and "Touring Woodhaven" (9087) puts the optional "Join Rogum for a

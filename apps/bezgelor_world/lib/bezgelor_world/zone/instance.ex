@@ -4985,6 +4985,10 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:recount_items, guid}, state),
     do: handle_cast({:quest_event, guid, {:items_changed, :all}}, state)
 
+  # A quest's time limit may have run out (`PlayerQuests.time_out/1`).
+  def handle_info({:quest_clock, guid}, state),
+    do: {:noreply, update_quests(state, guid, &PlayerQuests.time_out/1)}
+
   # A cast's effects ran their course: ServerSpellFinish once its auras are gone (Zone.SpellFinish).
   def handle_info({:spell_finish, guid, cast_id}, state),
     do:

@@ -202,6 +202,7 @@ defmodule BezgelorDb.Quests do
   reads it, `BezgelorWorld.Quest.QuestLog.wire_progress/3`); saved as "checklist" on the
   objective's entry. `drawn` is the QuestObjective row a work order names
   (`BezgelorWorld.Tradeskills.WorkOrders`), nil for other quests; saved as "drawn".
+  `clocks` is when its time limits run out (`BezgelorWorld.Quest.Clocks`), `%{"quest" | index => ms}`.
   """
   @spec save_quest_state(
           integer(),
@@ -211,7 +212,8 @@ defmodule BezgelorDb.Quests do
           non_neg_integer(),
           [map()],
           %{non_neg_integer() => non_neg_integer()},
-          non_neg_integer() | nil
+          non_neg_integer() | nil,
+          %{String.t() => integer()}
         ) :: {:ok, Quest.t()} | {:error, term()}
   def save_quest_state(
         character_id,
@@ -221,7 +223,8 @@ defmodule BezgelorDb.Quests do
         flags,
         used_units \\ [],
         checklist \\ %{},
-        drawn \\ nil
+        drawn \\ nil,
+        clocks \\ %{}
       ) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -243,6 +246,8 @@ defmodule BezgelorDb.Quests do
     # The units that advanced objectives (JSON maps, `used_units` of the quest log).
     progress = if used_units == [], do: progress, else: Map.put(progress, "used_units", used_units)
     progress = if drawn, do: Map.put(progress, "drawn", drawn), else: progress
+    # The time limits that run: what => when it runs out (ms).
+    progress = if clocks == %{}, do: progress, else: Map.put(progress, "clocks", clocks)
 
     case get_quest(character_id, quest_id) do
       nil ->

@@ -449,7 +449,8 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
                quest_objective_id: 0,
                flags: 2,
                objectives: [1, 375],
-               timer: 0
+               timer: 0,
+               objective_timers: [0, 0]
              }
            ]
   end

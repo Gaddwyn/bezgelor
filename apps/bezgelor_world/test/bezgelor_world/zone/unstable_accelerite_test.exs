@@ -120,6 +120,26 @@ defmodule BezgelorWorld.Zone.UnstableAcceleriteTest do
     assert script_errors(zone) == []
   end
 
+  test "the run has its 60 s (maxTimeAllowedMS), and the quest fails at their end", %{id: id} do
+    {zone, guid} = start(id, %{id: @quest, state: 1, flags: 0, objectives: [0, 0], reset: nil})
+    Instance.activate_unit(zone, guid, spawn_crystal(zone), :cast, 1)
+    assert eventually(fn -> match?(%{objectives: [1, 0], clocks: %{1 => _}}, stored(id)) end, 5_000)
+    assert stored(id).clocks[1] - System.system_time(:millisecond) in 50_000..60_000
+
+    # The same player, arriving with half a second of it left.
+    late = id + 1
+    on_exit(fn -> MemoryStore.reset(late) end)
+    clocks = %{1 => System.system_time(:millisecond) + 500}
+    start(late, %{id: @quest, state: 1, flags: 0, objectives: [1, 0], reset: nil, clocks: clocks})
+    assert eventually(fn -> match?(%{state: 4, objectives: [0, 0]}, stored(late)) end, 3_000)
+  end
+
+  test "a limit that ran out while the player was away fails the quest at the arrival", %{id: id} do
+    clocks = %{1 => System.system_time(:millisecond) - 60_000}
+    start(id, %{id: @quest, state: 1, flags: 0, objectives: [1, 0], reset: nil, clocks: clocks})
+    assert eventually(fn -> match?(%{state: 4}, stored(id)) end, 3_000)
+  end
+
   test "33830 triples the move speed for 10 s" do
     assert %{dataBits02: 1_077_936_128, durationTime: 10_000} =
              Enum.find(
